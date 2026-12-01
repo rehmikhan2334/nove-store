@@ -29,9 +29,9 @@ const Router = {
 const closeMenu = () => { const n = $('.main-nav'); if (n) { n.classList.remove('open'); $('#menu-btn').innerHTML = icon('menu'); } };
 
 function buildHeader() {
-  $('#header').innerHTML = `<div class="topbar"><div class="container topbar-in"><span class="tb-item">${icon('truck', 15)} Free shipping on orders over $100</span><span class="hide-sm">Use code <b>NOVA10</b> for 10% off your first order</span></div></div>
+  $('#header').innerHTML = `<div class="topbar"><div class="container topbar-in"><span class="tb-item">${icon('truck', 15)} Free shipping on orders over $100</span><span class="hide-sm">Use code <b>ZIMO10</b> for 10% off your first order</span></div></div>
     <div class="container nav"><button class="icon-btn menu-btn" id="menu-btn" data-action="menu" aria-label="Menu">${icon('menu')}</button>
-      <a href="#/" class="logo"><span class="logo-mark">N</span>NOVA</a>
+      <a href="#/" class="logo"><span class="logo-mark">Z</span>ZimoStore</a>
       <form class="search-box" id="hdr-search"><input placeholder="Search products, brands…" aria-label="Search"><button type="submit" aria-label="Search">${icon('search', 18)}</button></form>
       <div class="nav-actions"><button class="icon-btn" id="hdr-theme" data-action="theme" aria-label="Toggle theme" title="Toggle theme"></button>
         <a href="#/wishlist" class="icon-btn with-count" id="hdr-wish" aria-label="Wishlist"></a><a href="#/cart" class="icon-btn with-count" id="hdr-cart" aria-label="Cart"></a><span id="hdr-auth"></span></div></div>
@@ -59,13 +59,13 @@ function buildFooter() {
   $('#footer').innerHTML = `<footer class="site-footer"><div class="container">
     <div class="perks"><div><span>${icon('truck', 22)}</span><b>Free Delivery</b><small>On orders over $100</small></div><div><span>${icon('refresh', 22)}</span><b>30-Day Returns</b><small>Hassle-free refunds</small></div>
       <div><span>${icon('lock', 22)}</span><b>Secure Payment</b><small>256-bit encryption</small></div><div><span>${icon('chat', 22)}</span><b>24/7 Support</b><small>We're here to help</small></div></div>
-    <div class="footer-grid"><div><a href="#/" class="logo light"><span class="logo-mark">N</span>NOVA</a>
+    <div class="footer-grid"><div><a href="#/" class="logo light"><span class="logo-mark">Z</span>ZimoStore</a>
         <p class="muted-light">Modern essentials for tech, fashion and home — designed to make everyday life better.</p>
         <form class="newsletter" id="newsletter"><input type="email" required placeholder="Your email address"><button class="btn btn-primary">Subscribe</button></form></div>
       <div><h4>Shop</h4>${categories.map((c) => `<a href="#/shop?category=${c.id}">${c.name}</a>`).join('')}<a href="#/shop">All Products</a></div>
       <div><h4>Company</h4><a href="#/about">About Us</a><a href="#/contact">Contact</a><a href="#/wishlist">Wishlist</a><a href="#/cart">Cart</a></div>
-      <div><h4>Contact</h4><p class="muted-light ci">${icon('pin', 16)} Lahore, Pakistan</p><p class="muted-light ci">${icon('mail', 16)} support@novastore.com</p><p class="muted-light ci">${icon('phone', 16)} +92 300 0000000</p></div></div>
-    <div class="footer-bottom"><span>© ${new Date().getFullYear()} NOVA Store. All rights reserved.</span><span>Visa · Mastercard · PayPal · Cash on Delivery</span></div></div></footer>`;
+      <div><h4>Contact</h4><p class="muted-light ci">${icon('pin', 16)} Lahore, Pakistan</p><p class="muted-light ci">${icon('mail', 16)} support@zimostore.com</p><p class="muted-light ci">${icon('phone', 16)} +92 300 0000000</p></div></div>
+    <div class="footer-bottom"><span>© ${new Date().getFullYear()} ZimoStore. All rights reserved.</span><span>Visa · Mastercard · PayPal · Cash on Delivery</span></div></div></footer>`;
   $('#newsletter').onsubmit = (e) => { e.preventDefault(); Store.toast('Thanks for subscribing!'); e.target.reset(); };
 }
 

@@ -3,12 +3,12 @@ const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const FREE_SHIP = 100;
 const calcTotals = (subtotal, promo) => {
-  const discount = promo === 'NOVA10' ? subtotal * 0.1 : 0;
+  const discount = promo === 'ZIMO10' ? subtotal * 0.1 : 0;
   const shipping = subtotal - discount >= FREE_SHIP || subtotal === 0 ? 0 : 9;
   const tax = (subtotal - discount) * 0.05;
   return { discount, shipping, tax, total: subtotal - discount + shipping + tax };
 };
-const getPromo = () => { try { return sessionStorage.getItem('nova_promo') || ''; } catch { return ''; } };
+const getPromo = () => { try { return sessionStorage.getItem('zimo_promo') || ''; } catch { return ''; } };
 const crumb = (x) => `<div class="breadcrumb">${x}</div>`;
 
 /* ---------- Home ---------- */
@@ -105,7 +105,7 @@ function pageHome() {
       <div class="cat-grid">${categories.map((c) => `<a href="#/shop?category=${c.id}" class="cat-card"><span class="cat-icon">${icon(c.icon, 28)}</span><h3>${c.name}</h3><p>${c.blurb}</p><em>Explore ${icon('arrowRight', 15)}</em></a>`).join('')}</div></section>
     <section class="section container"><div class="section-head"><h2>Featured products</h2><a href="#/shop">See more</a></div>${grid(featured)}</section>
     <section class="container"><div class="promo"><div><span class="pill pill-light">Limited time</span><h2>Get 10% off your first order</h2>
-      <p>Use code <b>NOVA10</b> at checkout and enjoy free shipping on orders over $100.</p></div><a href="#/shop" class="btn btn-light btn-lg">Start shopping</a></div></section>
+      <p>Use code <b>ZIMO10</b> at checkout and enjoy free shipping on orders over $100.</p></div><a href="#/shop" class="btn btn-light btn-lg">Start shopping</a></div></section>
     <section class="section container"><div class="section-head"><h2>Hot deals</h2><a href="#/shop?sort=discount">All deals</a></div>${grid(deals)}</section>` + reviewsSliderHTML();
   return { html, mount: () => { const a = mountHero(), b = mountReviewsSlider(); return () => { a(); b && b(); }; } };
 }
@@ -259,7 +259,7 @@ function pageCart() {
           <div class="qty sm"><button data-action="cart-qty" data-key="${esc(i.key)}" data-d="-1">−</button><span>${i.qty}</span><button data-action="cart-qty" data-key="${esc(i.key)}" data-d="1">+</button></div></div>
         <div class="ci-price"><strong>${formatPrice(i.product.price * i.qty)}</strong><button class="link-danger" data-action="cart-remove" data-key="${esc(i.key)}">Remove</button></div></div>`).join('')}
     </div><aside class="summary card"><h3>Order summary</h3>
-      <form class="promo-form" id="promo-form"><input name="code" placeholder="Promo code (NOVA10)"><button class="btn btn-dark btn-sm">Apply</button></form>
+      <form class="promo-form" id="promo-form"><input name="code" placeholder="Promo code (ZIMO10)"><button class="btn btn-dark btn-sm">Apply</button></form>
       ${cartMsg ? `<small class="${cartMsg.startsWith('Invalid') ? 'err' : 'ok'}">${cartMsg}</small>` : ''}
       <dl><div><dt>Subtotal</dt><dd>${formatPrice(sub)}</dd></div>
         ${t.discount > 0 ? `<div class="ok"><dt>Discount (10%)</dt><dd>−${formatPrice(t.discount)}</dd></div>` : ''}
@@ -269,7 +269,7 @@ function pageCart() {
   return { html, mount() {
     $('#promo-form').onsubmit = (e) => {
       e.preventDefault();
-      if (e.target.elements.code.value.trim().toUpperCase() === 'NOVA10') { try { sessionStorage.setItem('nova_promo', 'NOVA10'); } catch {} cartMsg = 'Code applied — 10% off!'; }
+      if (e.target.elements.code.value.trim().toUpperCase() === 'ZIMO10') { try { sessionStorage.setItem('zimo_promo', 'ZIMO10'); } catch {} cartMsg = 'Code applied — 10% off!'; }
       else cartMsg = 'Invalid promo code';
       Router.render();
     };
@@ -316,7 +316,7 @@ function pageCheckout() {
       Object.entries(er).forEach(([k, m]) => { const inp = form.elements[k]; inp.classList.add('invalid'); inp.insertAdjacentHTML('afterend', `<small class="err">${m}</small>`); });
       if (Object.keys(er).length) return;
       const order = Store.placeOrder({ name: v('name'), email: v('email'), phone: v('phone'), address: `${v('address')}, ${v('city')} ${v('zip')}`, payment: pay, total: t.total });
-      try { sessionStorage.removeItem('nova_promo'); } catch {}
+      try { sessionStorage.removeItem('zimo_promo'); } catch {}
       cartMsg = ''; location.hash = '#/order-success/' + order.id;
     };
   } };
@@ -340,10 +340,10 @@ function pageWishlist() {
 let authMode = 'login';
 function pageAuth() {
   const reg = authMode === 'register';
-  const html = `<div class="container page auth-wrap"><div class="auth-side"><div class="logo light"><span class="logo-mark">N</span>NOVA</div><h2>Welcome to the future of shopping</h2>
+  const html = `<div class="container page auth-wrap"><div class="auth-side"><div class="logo light"><span class="logo-mark">Z</span>ZimoStore</div><h2>Welcome to the future of shopping</h2>
     <ul class="check light"><li>Track orders &amp; save your wishlist</li><li>Exclusive member-only deals</li><li>Faster checkout every time</li></ul></div>
     <form class="card auth-card" id="auth-form" novalidate><div class="seg"><button type="button" data-mode="login" class="${reg ? '' : 'on'}">Sign in</button><button type="button" data-mode="register" class="${reg ? 'on' : ''}">Create account</button></div>
-      <h2>${reg ? 'Join NOVA' : 'Welcome back'}</h2>
+      <h2>${reg ? 'Join ZimoStore' : 'Welcome back'}</h2>
       ${reg ? '<label class="field"><span>Full name</span><input name="name" placeholder="Your name"></label>' : ''}
       <label class="field"><span>Email</span><input name="email" type="email" placeholder="you@email.com"></label>
       <label class="field"><span>Password</span><input name="password" type="password" placeholder="••••••••"></label>
@@ -365,7 +365,7 @@ function pageAuth() {
 function pageAbout() {
   return { html: `<div class="container page">${crumb('Home / <b>About</b>')}
     <section class="about-hero card"><span class="pill">Our story</span><h1>We make everyday essentials feel exceptional</h1>
-      <p class="lead">NOVA started with a simple idea: great design and quality should not cost a fortune. Today we serve thousands of customers with carefully selected products across tech, fashion and home.</p></section>
+      <p class="lead">ZimoStore started with a simple idea: great design and quality should not cost a fortune. Today we serve thousands of customers with carefully selected products across tech, fashion and home.</p></section>
     <div class="stats-row">${[['50k+', 'Customers'], ['500+', 'Products'], ['30', 'Cities served'], ['4.8', 'Average rating']].map(([a, b]) => `<div class="card stat"><b>${a}</b><span>${b}</span></div>`).join('')}</div>
     <div class="grid grid-3">${[['target', 'Curated quality', 'Every product is tested and hand-picked by our team before it reaches you.'], ['leaf', 'Responsible choices', 'We favour durable materials and recyclable packaging wherever possible.'], ['users', 'People first', 'Fast support, easy returns and fair prices — always.']]
       .map(([i, t, d]) => `<div class="card value"><span class="val-ic">${icon(i, 26)}</span><h3>${t}</h3><p class="muted">${d}</p></div>`).join('')}</div>
@@ -373,7 +373,7 @@ function pageAbout() {
 }
 
 function pageContact() {
-  const info = [['pin', 'Visit us', 'Gulberg III, Lahore, Pakistan'], ['mail', 'Email', 'support@novastore.com'], ['phone', 'Call', '+92 300 0000000'], ['clock', 'Hours', 'Mon–Sat, 9am – 8pm']];
+  const info = [['pin', 'Visit us', 'Gulberg III, Lahore, Pakistan'], ['mail', 'Email', 'support@zimostore.com'], ['phone', 'Call', '+92 300 0000000'], ['clock', 'Hours', 'Mon–Sat, 9am – 8pm']];
   return { html: `<div class="container page">${crumb('Home / <b>Contact</b>')}<h1>Get in touch</h1><div class="contact-layout">
     <div class="contact-info">${info.map(([i, t, d]) => `<div class="card info-item"><span>${icon(i, 22)}</span><div><b>${t}</b><p class="muted">${d}</p></div></div>`).join('')}</div>
     <form class="card form-card" id="contact-form"><div class="form-grid">

@@ -1,4 +1,4 @@
-# NOVA Store — Plain HTML / CSS / JS (no Node.js)
+# ZimoStore — Plain HTML / CSS / JS (no Node.js)
 
 Node.js, npm, Vite, React — kuch install karne ki zaroorat nahi.
 `index.html` ko browser me double-click karke open karein, bas.
@@ -16,7 +16,7 @@ js/app.js         -> router (#/shop, #/cart ...), header, footer
 ```
 
 ## Features (pehle jaisi)
-Home + sliders, Shop filters/sort, live Search, Product detail + reviews, Cart (promo `NOVA10`),
+Home + sliders, Shop filters/sort, live Search, Product detail + reviews, Cart (promo `ZIMO10`),
 Checkout, Wishlist, Login/Register (demo), About, Contact, 404, Light/Dark theme.
 
 Hosting: kisi bhi static hosting / cPanel / GitHub Pages par folder upload kar dein.
