@@ -48,6 +48,7 @@ img, svg { display: block; max-width: 100%; }
 /* Photos: every image container fills with a cover photo */
 .media, .m, .dept-card, .promo, .cat-tile .img, .cover, .main-img, .thumbs button, .dept-banner, .grid-promo, .page-hero, .article-hero, .mega-img, .cat-side, .cat-list .img, .suggest .thumb, .mini .t, .sticky-buy .t, .float .t { background: linear-gradient(135deg, #EFE5D8, #E4D6C4); }
 .img-fail > img { opacity: 0; }
+.media, .main-img, .thumbs button { position: relative; }
 .img-fail::before { content: 'ZimoStore'; position: absolute; inset: 0; display: grid; place-items: center; font-family: 'Fraunces', serif; font-weight: 700; color: rgba(30, 30, 36, .18); font-size: 15px; }
 
 /* ---------- Buttons ---------- */
@@ -406,6 +407,7 @@ img, svg { display: block; max-width: 100%; }
 .pd > *, .gallery > *, .shop > *, .article-layout > * { min-width: 0; }
 .pd { display: grid; grid-template-columns: 1.05fr 1fr; gap: 48px; align-items: start; padding-bottom: 20px; }
 .gallery { position: sticky; top: 140px; display: grid; grid-template-columns: 84px 1fr; gap: 14px; }
+.gallery.single { grid-template-columns: minmax(0, 1fr); }
 .thumbs { display: grid; gap: 10px; align-content: start; }
 .thumbs button { position: relative; aspect-ratio: 1; border-radius: 12px; overflow: hidden; border: 2px solid transparent; transition: border-color .2s; }
 .thumbs button.on { border-color: var(--ink); }

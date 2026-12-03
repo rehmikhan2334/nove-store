@@ -61,13 +61,13 @@ function pageHome() {
     </div></section>
 
     <section class="section"><div class="wrap promo-grid">
-      <a class="promo reveal" href="#/shop?dept=fashion">${img(photo('fashion,woman', 61, 1100, 700), 'New fashion')}<span class="txt"><span class="eyebrow" style="color:#F3B08F">New arrivals</span><h2>The new season edit</h2><p>Fresh styles for him & her — up to 25% off.</p><span class="btn btn-primary">Shop Fashion</span></span></a>
-      <a class="promo reveal" href="#/shop?dept=beauty">${img(photo('skincare,beauty', 62, 900, 700), 'Beauty')}<span class="txt"><span class="eyebrow" style="color:#F3B08F">Glow up</span><h2>Beauty essentials</h2><p>Skincare, makeup & fragrance you'll love.</p><span class="btn btn-light">Shop Beauty</span></span></a>
+      <a class="promo reveal" href="#/shop?dept=fashion">${img(siteImages.promoFashion, 'New fashion')}<span class="txt"><span class="eyebrow" style="color:#F3B08F">New arrivals</span><h2>The new season edit</h2><p>Fresh styles for him & her — up to 25% off.</p><span class="btn btn-primary">Shop Fashion</span></span></a>
+      <a class="promo reveal" href="#/shop?dept=beauty">${img(siteImages.promoBeauty, 'Beauty')}<span class="txt"><span class="eyebrow" style="color:#F3B08F">Glow up</span><h2>Beauty essentials</h2><p>Skincare, makeup & fragrance you'll love.</p><span class="btn btn-light">Shop Beauty</span></span></a>
     </div></section>
 
     <section class="section" style="padding-top:0"><div class="wrap">
       <div class="sec-head"><div><span class="eyebrow">Explore</span><h2>Popular categories</h2></div></div>
-      <div class="cat-grid">${popular.map((c, i) => `<a class="cat-tile reveal" href="#/shop?cat=${c.id}"><span class="img">${img(photo(c.kw, 700 + i, 400, 400), c.name)}</span><b>${esc(c.name)}</b><span>${countIn('category', c.id)} items</span></a>`).join('')}</div>
+      <div class="cat-grid">${popular.map((c) => `<a class="cat-tile reveal" href="#/shop?cat=${c.id}"><span class="img">${img(catImage(c), c.name)}</span><b>${esc(c.name)}</b><span>${countIn('category', c.id)} items</span></a>`).join('')}</div>
     </div></section>
 
     <section class="section"><div class="wrap">
@@ -180,7 +180,7 @@ function pageShop(_, q) {
   const cards = items.map(card);
   if (cards.length > 6) {
     const d = dept || departments[(page + 1) % departments.length];
-    cards.splice(6, 0, `<a class="grid-promo reveal" href="#/shop?dept=${d.id}">${img(photo(d.id === 'home-decor' ? 'bedroom,interior' : d.id === 'kitchen' ? 'kitchen,cooking' : d.id === 'baby' ? 'baby,toys' : d.id === 'beauty' ? 'makeup,beauty' : 'fashion,street', 81, 1200, 500), d.name)}<span class="txt"><span class="eyebrow" style="color:#F3B08F">${esc(d.name)}</span><h3>New in ${esc(d.name)}</h3><p>${esc(d.blurb)} — handpicked for you.</p><span class="btn btn-primary btn-sm">Explore now</span></span></a>`);
+    cards.splice(6, 0, `<a class="grid-promo reveal" href="#/shop?dept=${d.id}">${img(siteImages.gridPromo[d.id], d.name)}<span class="txt"><span class="eyebrow" style="color:#F3B08F">${esc(d.name)}</span><h3>New in ${esc(d.name)}</h3><p>${esc(d.blurb)} — handpicked for you.</p><span class="btn btn-primary btn-sm">Explore now</span></span></a>`);
   }
 
   const pager = () => {
@@ -242,8 +242,8 @@ function pageProduct([slug]) {
     html: `<div class="wrap">
       ${crumbs([[dept.name, '#/shop?dept=' + dept.id], [cat.name, `#/shop?dept=${dept.id}&cat=${cat.id}`], [p.title.length > 38 ? p.title.slice(0, 38) + '…' : p.title]])}
       <div class="pd" style="margin-top:22px">
-        <div class="gallery">
-          <div class="thumbs">${pics.map((src, i) => `<button class="${i === 0 ? 'on' : ''}" data-action="thumb" data-src="${esc(src)}" aria-label="View photo ${i + 1}">${img(src, '')}</button>`).join('')}</div>
+        <div class="gallery${pics.length < 2 ? ' single' : ''}">
+          ${pics.length < 2 ? '' : `<div class="thumbs">${pics.map((src, i) => `<button class="${i === 0 ? 'on' : ''}" data-action="thumb" data-src="${esc(src)}" aria-label="View photo ${i + 1}">${img(src, '')}</button>`).join('')}</div>`}
           <div class="main-img" id="main-img">${p.badge ? `<span class="badge ${badgeClass(p.badge)}">${esc(p.badge)}</span>` : ''}${img(pics[0], p.title, { eager: true })}</div>
         </div>
         <div class="pd-info">
@@ -289,9 +289,9 @@ function pageCategories() {
     title: `All Categories — ${CONFIG.storeName}`,
     html: `<div class="wrap">${crumbs([['Categories']])}
       <div class="page-title"><div><h1 style="font-size:clamp(26px,3.4vw,40px)">All categories</h1><p>Browse every department and category in one place.</p></div></div>
-      ${departments.map((d, di) => `<section class="cat-section reveal">
+      ${departments.map((d) => `<section class="cat-section reveal">
         <a class="cat-side" href="#/shop?dept=${d.id}">${img(d.image, d.name)}<span><span class="ic-pill">${icon(deptIcon[d.id], 18)}</span><b>${esc(d.name)}</b><span>${countIn('dept', d.id)} products</span></span></a>
-        <div class="cat-list">${categories.filter((c) => c.dept === d.id).map((c, i) => `<a href="#/shop?dept=${d.id}&cat=${c.id}"><span class="img">${img(photo(c.kw, 800 + di * 10 + i, 400, 400), c.name)}</span><b>${esc(c.name)}</b><span>${countIn('category', c.id)} items ${icon('chev', 14)}</span></a>`).join('')}</div>
+        <div class="cat-list">${categories.filter((c) => c.dept === d.id).map((c) => `<a href="#/shop?dept=${d.id}&cat=${c.id}"><span class="img">${img(catImage(c), c.name)}</span><b>${esc(c.name)}</b><span>${countIn('category', c.id)} items ${icon('chev', 14)}</span></a>`).join('')}</div>
       </section>`).join('')}
     </div>`,
   };
@@ -302,7 +302,7 @@ function pageBlog() {
   return {
     title: `Guides — ${CONFIG.storeName}`,
     html: `<div class="wrap">
-      <div class="page-hero">${img(photo('lifestyle,home', 91, 1400, 600), '')}<div class="txt"><span class="eyebrow" style="color:#F3B08F">The ZimoStore Journal</span><h1>Guides, ideas & inspiration</h1><p>Style tips and shopping guides for home, fashion, kitchen, baby and beauty.</p></div></div>
+      <div class="page-hero">${img(siteImages.blogHero, '')}<div class="txt"><span class="eyebrow" style="color:#F3B08F">The ZimoStore Journal</span><h1>Guides, ideas & inspiration</h1><p>Style tips and shopping guides for home, fashion, kitchen, baby and beauty.</p></div></div>
       <section class="section"><div class="post-grid">${posts.map(postCard).join('')}</div></section>
       ${newsletter()}
     </div>`,
@@ -346,7 +346,7 @@ function pageAbout() {
   return {
     title: `About — ${CONFIG.storeName}`,
     html: `<div class="wrap">
-      <div class="page-hero">${img(photo('shop,store', 92, 1400, 600), '')}<div class="txt"><span class="eyebrow" style="color:#F3B08F">About ZimoStore</span><h1>One store for everything you love.</h1><p>We partner with trusted brands to bring you quality home, fashion, kitchen, baby and beauty products at fair prices.</p></div></div>
+      <div class="page-hero">${img(siteImages.aboutHero, '')}<div class="txt"><span class="eyebrow" style="color:#F3B08F">About ZimoStore</span><h1>One store for everything you love.</h1><p>We partner with trusted brands to bring you quality home, fashion, kitchen, baby and beauty products at fair prices.</p></div></div>
       <section class="section"><div class="values">
         <div class="card reveal"><div class="num">${products.length}+</div><h3>Quality products</h3><p>Every product is checked for quality before we list it.</p></div>
         <div class="card reveal"><div class="num">${new Set(products.map((p) => p.brand)).size}</div><h3>Partner brands</h3><p>We work directly with brands we trust.</p></div>
@@ -363,7 +363,7 @@ function pageContact() {
   return {
     title: `Contact — ${CONFIG.storeName}`,
     html: `<div class="wrap">
-      <div class="page-hero">${img(photo('office,desk', 93, 1400, 600), '')}<div class="txt"><span class="eyebrow" style="color:#F3B08F">Contact</span><h1>We're here to help</h1><p>Questions about an order, a product or a partnership? Get in touch.</p></div></div>
+      <div class="page-hero">${img(siteImages.contactHero, '')}<div class="txt"><span class="eyebrow" style="color:#F3B08F">Contact</span><h1>We're here to help</h1><p>Questions about an order, a product or a partnership? Get in touch.</p></div></div>
       <section class="section"><div class="contact-grid">
         <div class="card"><h3>Get in touch</h3><p style="color:var(--muted);margin-top:6px">We usually reply within a few hours.</p>
           <div class="info-list">

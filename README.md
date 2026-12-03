@@ -29,8 +29,9 @@ Sirf **`js/data.js`** edit karein:
 4. `buyUrl` me brand ka partner/commission link dein → button **Buy Now** banega.
    `buyUrl` khali ho to button **Order on WhatsApp** banega (product ka naam, price aur link ke saath message).
 
-> Demo photos abhi **LoremFlickr** (keyword ke hisaab se free photos) se aa rahi hain — sirf demo ke liye.
+> Demo photos abhi **Unsplash** ki free photos hain (unsplash.com/license) — sirf demo ke liye.
 > Live karne se pehle har product ki apni photo laga dein. Agar koi photo load na ho to uski jagah ek saaf placeholder dikhta hai.
+> Banners / page photos `siteImages` (data.js) me hain.
 
 ## Structure
 ```

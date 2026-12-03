@@ -32,15 +32,10 @@ const offPct = (p) => (p.oldPrice && p.oldPrice > p.price ? Math.round((1 - p.pr
 function img(src, alt, { eager = false, cls = '' } = {}) {
   return `<img class="${cls}" src="${esc(src)}" alt="${esc(alt)}" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async" onerror="this.onerror=null;this.parentNode.classList.add('img-fail')">`;
 }
-/* All photos of a product: main + gallery. Demo photos get extra angles automatically. */
-function photosOf(p) {
-  const list = [p.image, ...(p.gallery || [])].filter(Boolean);
-  if (list.length === 1 && /loremflickr\.com/.test(p.image)) {
-    const base = p.image.replace(/\?lock=\d+/, '');
-    [1, 2, 3].forEach((n) => list.push(`${base}?lock=${p.id * 10 + 7000 + n}`));
-  }
-  return list;
-}
+/* All photos of a product: main + gallery */
+const photosOf = (p) => [p.image, ...(p.gallery || [])].filter(Boolean);
+/* Category photo = first product photo in that category (ya category me "image" de dein) */
+const catImage = (c) => c.image || (products.find((p) => p.category === c.id) || {}).image || '';
 
 function stars(r, size = 14) {
   const full = Math.round(r * 2) / 2;
