@@ -1,10 +1,10 @@
 /* =========================================================
    ZimoStore Admin Dashboard
    • Data: js/data.js (const STORE = {...})
-   • Save: changes pehle aapke browser me "draft" hote hain,
-     "Publish" dabane par GitHub repo me js/data.js update hoti hai
-     aur GitHub Pages site 1–2 minute me update ho jati hai.
-   • Photos upload: repo ke images/products/ folder me save hoti hain.
+   • Save: changes are first kept as a "draft" in your browser.
+     Clicking "Publish" updates js/data.js in the GitHub repo,
+     and the GitHub Pages site updates in 1–2 minutes.
+   • Photo uploads are saved in the repo's images/products/ folder.
    ========================================================= */
 (() => {
   const icon = Icons.icon;
@@ -49,13 +49,13 @@
     });
     const data = await res.json().catch(() => ({}));
     if (!res.ok) {
-      const msg = res.status === 401 ? 'Token galat ya expire ho gaya hai' : res.status === 403 ? 'Token ko is repo me likhne ki ijazat nahi (Contents: Read and write chahiye)' : res.status === 404 ? 'Repo ya file nahi mili — repo ka naam check karein' : res.status === 409 ? 'File kisi aur ne badal di hai — page refresh karke dobara try karein' : data.message || 'GitHub error';
+      const msg = res.status === 401 ? 'The token is invalid or has expired' : res.status === 403 ? 'This token cannot write to the repo (it needs Contents: Read and write)' : res.status === 404 ? 'Repo or file not found — please check the repo name' : res.status === 409 ? 'The file was changed by someone else — refresh the page and try again' : data.message || 'GitHub error';
       throw new Error(`${msg} (${res.status})`);
     }
     return data;
   }
   const parseStore = (src) => { const a = src.indexOf('{', src.indexOf('const STORE')); const b = src.lastIndexOf('}'); return JSON.parse(src.slice(a, b + 1)); };
-  const buildDataFile = (store) => `/* =========================================================\n   ZimoStore — STORE DATA\n   Yeh file Admin Dashboard (admin.html) khud update karta hai.\n   Haath se edit karein to sirf JSON format kharab na ho.\n   ========================================================= */\nconst STORE = ${JSON.stringify(store, null, 2)};\n`;
+  const buildDataFile = (store) => `/* =========================================================\n   ZimoStore — STORE DATA\n   This file is updated automatically by the Admin Dashboard (admin.html).\n   Prices are in US dollars. If CONFIG.showPrices is false, the site shows\n   "Check price on Amazon" instead of prices (safer for Amazon's policy).\n   If you edit it by hand, keep the JSON format valid.\n   ========================================================= */\nconst STORE = ${JSON.stringify(store, null, 2)};\n`;
 
   async function loadRemote() {
     const f = await gh(`/contents/js/data.js?ref=${encodeURIComponent(S.auth.branch)}&t=${Date.now()}`);
@@ -70,7 +70,7 @@
       const msg = `Update store data from admin (${new Date().toLocaleString()})`;
       const r = await gh('/contents/js/data.js', { method: 'PUT', body: JSON.stringify({ message: msg, content: b64encode(buildDataFile(S.store)), sha: S.sha, branch: S.auth.branch }) });
       S.sha = r.content.sha; S.base = clone(S.store); LS.del('draft'); S.dirty = false;
-      toast('Published! Website 1–2 minute me update ho jayegi.');
+      toast('Published! The website will update in 1–2 minutes.');
     } catch (e) { toast(e.message, true); }
     S.busy = false; renderTopbar();
   }
@@ -78,7 +78,7 @@
     const blob = new Blob([buildDataFile(S.store)], { type: 'text/javascript' });
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'data.js'; a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 2000);
-    toast('data.js download ho gayi — isay repo ke js/ folder me replace karein.');
+    toast('data.js downloaded — replace the file in the repo\'s js/ folder.');
   }
 
   /* Image upload → resize → commit to images/products/ */
@@ -93,10 +93,10 @@
           const ctx = c.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height); ctx.drawImage(im, 0, 0, c.width, c.height);
           resolve(c.toDataURL('image/jpeg', 0.85));
         };
-        im.onerror = () => reject(new Error('Yeh file photo nahi lagti'));
+        im.onerror = () => reject(new Error('This file does not look like a photo'));
         im.src = fr.result;
       };
-      fr.onerror = () => reject(new Error('File read nahi ho saki'));
+      fr.onerror = () => reject(new Error('Could not read the file'));
       fr.readAsDataURL(file);
     });
   }
@@ -132,25 +132,25 @@
       <div class="login-card">
         <a class="logo" href="index.html"><span class="logo-mark"><span>Z</span></span><span>Zimo<em>Store</em></span></a>
         <h1>Admin Dashboard</h1>
-        <p class="muted">Products, categories aur settings yahan se manage karein. Changes seedha aapki GitHub repo me save hote hain.</p>
+        <p class="muted">Manage products, categories and settings here. Changes are saved straight to your GitHub repo.</p>
         ${err ? `<div class="alert bad">${icon('info', 18)}<span>${esc(err)}</span></div>` : ''}
         <form id="login-form">
-          ${field('GitHub Repository', `<input name="repo" required value="${esc((S.auth && S.auth.repo) || guessRepo())}" placeholder="username/repo">`, 'Jaise: rehmikhan2334/zimostore')}
+          ${field('GitHub Repository', `<input name="repo" required value="${esc((S.auth && S.auth.repo) || guessRepo())}" placeholder="username/repo">`, 'Example: rehmikhan2334/zimostore')}
           ${field('Branch', `<input name="branch" required value="${esc((S.auth && S.auth.branch) || 'main')}">`)}
-          ${field('GitHub Access Token', `<input name="token" type="password" required placeholder="github_pat_..." autocomplete="off">`, 'Token sirf isi browser me save hota hai, kahin aur nahi jata.')}
+          ${field('GitHub Access Token', `<input name="token" type="password" required placeholder="github_pat_..." autocomplete="off">`, 'Your token is saved only in this browser and is never sent anywhere else.')}
           <button class="btn btn-primary btn-block" type="submit">${icon('shield', 18)} Connect & Login</button>
         </form>
-        <div class="or"><span>ya</span></div>
-        <button class="btn btn-ghost btn-block" id="local-mode">Bina GitHub ke try karein (file download mode)</button>
-        <details class="help"><summary>${icon('info', 16)} Token kaise banayein? (1 baar ka kaam)</summary>
+        <div class="or"><span>or</span></div>
+        <button class="btn btn-ghost btn-block" id="local-mode">Try without GitHub (file download mode)</button>
+        <details class="help"><summary>${icon('info', 16)} How do I create a token? (one-time setup)</summary>
           <ol>
-            <li>GitHub par login karein → <b>Settings</b> → <b>Developer settings</b> → <b>Personal access tokens</b> → <b>Fine-grained tokens</b> → <b>Generate new token</b>.</li>
-            <li>Naam: <i>ZimoStore Admin</i>. Expiration apni marzi se (jaise 1 saal).</li>
-            <li><b>Repository access</b> → <i>Only select repositories</i> → apni store repo chunein.</li>
+            <li>Log in to GitHub → <b>Settings</b> → <b>Developer settings</b> → <b>Personal access tokens</b> → <b>Fine-grained tokens</b> → <b>Generate new token</b>.</li>
+            <li>Name: <i>ZimoStore Admin</i>. Choose any expiration (for example, 1 year).</li>
+            <li><b>Repository access</b> → <i>Only select repositories</i> → choose your store repo.</li>
             <li><b>Permissions</b> → <b>Contents</b> → <i>Read and write</i>.</li>
-            <li><b>Generate token</b> dabayein, token copy karke yahan paste karein.</li>
+            <li>Click <b>Generate token</b>, then copy the token and paste it here.</li>
           </ol>
-          <a class="link" href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">Token page kholein ${icon('ext', 14)}</a>
+          <a class="link" href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">Open the token page ${icon('ext', 14)}</a>
         </details>
       </div>
     </div>`;
@@ -171,7 +171,7 @@
     S.store = draft ? draft : clone(S.base);
     S.dirty = !!draft;
     renderShell(); route();
-    if (draft) toast('Aapke pichle unpublished changes wapas load ho gaye hain.');
+    if (draft) toast('Your previous unpublished changes have been restored.');
   }
 
   /* ---------------- Shell ---------------- */
@@ -198,7 +198,7 @@
       </div>
     </div>`;
     $('#logout').onclick = async () => {
-      if (S.dirty && !(await confirmBox('Logout?', 'Aapke unpublished changes is browser me draft ke taur par mehfooz rahenge.', 'Logout'))) return;
+      if (S.dirty && !(await confirmBox('Logout?', 'Your unpublished changes will stay saved as a draft in this browser.', 'Logout'))) return;
       S.auth = null; LS.del('auth'); renderLogin();
     };
     $('#side-bg').onclick = () => $('#side').classList.remove('open');
@@ -215,7 +215,7 @@
       </div>`;
     $('#menu-btn').onclick = () => $('#side').classList.add('open');
     $('#publish').onclick = publish;
-    const d = $('#discard'); if (d) d.onclick = async () => { if (await confirmBox('Discard changes?', 'Unpublished changes delete ho jayenge aur live data wapas aa jayega.', 'Discard')) { S.store = clone(S.base); markDirty(); route(); } };
+    const d = $('#discard'); if (d) d.onclick = async () => { if (await confirmBox('Discard changes?', 'Your unpublished changes will be deleted and the live data will be restored.', 'Discard')) { S.store = clone(S.base); markDirty(); route(); } };
   }
 
   /* ---------------- Router ---------------- */
@@ -243,7 +243,7 @@
     const max = Math.max(1, ...st.departments.map((d) => ps.filter((p) => p.dept === d.id).length));
     const recent = [...ps].sort((a, b) => b.id - a.id).slice(0, 6);
     v.innerHTML = `
-      ${S.auth.local ? `<div class="alert">${icon('info', 18)}<span><b>Local mode:</b> changes is browser me save hote hain. Live karne ke liye "Download data.js" dabayein aur file ko repo ke <code>js/</code> folder me replace karein — ya GitHub token se login karein taake ek click me publish ho.</span></div>` : ''}
+      ${S.auth.local ? `<div class="alert">${icon('info', 18)}<span><b>Local mode:</b> changes are saved in this browser. To go live, click "Download data.js" and replace the file in the repo's <code>js/</code> folder — or log in with a GitHub token to publish in one click.</span></div>` : ''}
       <div class="stats">
         ${[['Total products', ps.length, 'bag'], ['Visible on site', visible, 'check'], ['On sale', sale, 'tag'], ['Categories', st.categories.length, 'filter'], ['Departments', st.departments.length, 'home'], ['Brands', brands, 'sparkle']].map(([t, n, i]) => `<div class="stat"><span class="si">${icon(i, 20)}</span><b>${n}</b><span>${t}</span></div>`).join('')}
       </div>
@@ -262,12 +262,12 @@
         </section>
       </div>
       <section class="card how">
-        <h2>Listing kaise karein?</h2>
+        <h2>How to add a listing</h2>
         <ol class="steps">
-          <li><b>Add Product</b> par click karein, naam, price, department aur category bharein.</li>
-          <li><b>Photos</b> me apne computer se photo upload karein (ya photo ka link paste karein).</li>
-          <li><b>Amazon link</b> me us product ka apna Amazon affiliate link daalein (amzn.to ya amazon.com/...?tag=aapka-tag-20). Khali chhorenge to Amazon search ka link (aapke tag ke saath) lagega.</li>
-          <li><b>Save product</b> → upar <b>${S.auth.local ? 'Download data.js' : 'Publish'}</b> dabayein. Website 1–2 minute me update ho jayegi.</li>
+          <li>Click <b>Add Product</b> and fill in the name, price, department and category.</li>
+          <li>Under <b>Photos</b>, upload photos from your computer (or paste a photo link).</li>
+          <li>Under <b>Amazon link</b>, paste the product's Amazon affiliate link (amzn.to or amazon.com/...?tag=yourtag-20). If you leave it empty, an Amazon search link with your tag is used.</li>
+          <li>Click <b>Save product</b>, then <b>${S.auth.local ? 'Download data.js' : 'Publish'}</b> at the top. The website updates in 1–2 minutes.</li>
         </ol>
       </section>`;
   }
@@ -286,7 +286,7 @@
       <div class="card flush"><div class="table-wrap"><table class="table">
         <thead><tr><th>Product</th><th>Department / Category</th><th>Price</th><th>Badge</th><th>Status</th><th></th></tr></thead>
         <tbody id="ptbody"></tbody></table></div>
-        <div class="empty" id="pempty" hidden>${icon('search', 28)}<p>Koi product nahi mila.</p></div>
+        <div class="empty" id="pempty" hidden>${icon('search', 28)}<p>No products found.</p></div>
       </div>`;
     const fillCats = () => { const d = $('#pd').value; $('#pc').innerHTML = `<option value="">All categories</option>` + st.categories.filter((c) => !d || c.dept === d).map((c) => `<option value="${c.id}" ${q.c === c.id ? 'selected' : ''}>${esc(c.name)}</option>`).join(''); };
     const draw = () => {
@@ -308,8 +308,8 @@
     $('#ptbody').onclick = async (e) => {
       const t = e.target.closest('[data-toggle]'), d = e.target.closest('[data-del]'), c = e.target.closest('[data-dup]');
       if (t) { const p = st.products.find((x) => x.id === +t.dataset.toggle); p.hidden = !p.hidden; if (!p.hidden) delete p.hidden; markDirty(); draw(); }
-      if (c) { const p = clone(st.products.find((x) => x.id === +c.dataset.dup)); p.id = nextId(); p.title += ' (copy)'; p.slug = uniqueSlug(slugify(p.title)); st.products.push(p); markDirty(); toast('Copy ban gayi'); go('product-edit', p.id); }
-      if (d) { const p = st.products.find((x) => x.id === +d.dataset.del); if (await confirmBox('Delete product?', `"${p.title}" website se hamesha ke liye hat jayega (publish ke baad).`)) { st.products = st.products.filter((x) => x !== p); markDirty(); draw(); toast('Product deleted'); } }
+      if (c) { const p = clone(st.products.find((x) => x.id === +c.dataset.dup)); p.id = nextId(); p.title += ' (copy)'; p.slug = uniqueSlug(slugify(p.title)); st.products.push(p); markDirty(); toast('Copy created'); go('product-edit', p.id); }
+      if (d) { const p = st.products.find((x) => x.id === +d.dataset.del); if (await confirmBox('Delete product?', `"${p.title}" will be permanently removed from the website (after you publish).`)) { st.products = st.products.filter((x) => x !== p); markDirty(); draw(); toast('Product deleted'); } }
     };
   }
   const nextId = () => Math.max(0, ...S.store.products.map((p) => p.id)) + 1;
@@ -341,16 +341,16 @@
         </section>
 
         <section class="card"><h2>Photos</h2>
-          <p class="muted small">Pehli photo main photo hai. Square (1:1) photos sab se achhi lagti hain.</p>
+          <p class="muted small">The first photo is the main photo. Square (1:1) photos look best.</p>
           <div class="photos" id="photos"></div>
           <div class="photo-add">
             <label class="btn btn-dark btn-sm upl">${icon('upload', 16)} Upload photos<input type="file" id="upl" accept="image/*" multiple hidden></label>
-            <div class="url-add"><input id="purl" placeholder="…ya photo ka link paste karein (https://...)"><button type="button" class="btn btn-ghost btn-sm" id="purl-add">Add</button></div>
+            <div class="url-add"><input id="purl" placeholder="…or paste a photo link (https://...)"><button type="button" class="btn btn-ghost btn-sm" id="purl-add">Add</button></div>
           </div>
         </section>
 
         <section class="card"><h2>Highlights</h2>
-          <p class="muted small">Chhote points jo product page par check-mark ke saath dikhte hain.</p>
+          <p class="muted small">Short points shown with a check mark on the product page.</p>
           <div id="hls"></div>
           <button type="button" class="btn btn-ghost btn-sm" id="hl-add">+ Add point</button>
         </section>
@@ -364,11 +364,11 @@
       <div class="pform-side">
         <section class="card"><h2>Pricing</h2>
           ${field(`Price (${esc(st.CONFIG.currency)}) *`, `<input name="price" type="number" min="0" step="0.01" required value="${esc(p.price)}">`)}
-          ${field(`Old price (${esc(st.CONFIG.currency)})`, `<input name="oldPrice" type="number" min="0" step="0.01" value="${esc(p.oldPrice ?? '')}" placeholder="optional">`, 'Sirf tab jab Amazon par bhi yehi list price ho. Price filter ke liye price zaroor bharein.')}
+          ${field(`Old price (${esc(st.CONFIG.currency)})`, `<input name="oldPrice" type="number" min="0" step="0.01" value="${esc(p.oldPrice ?? '')}" placeholder="optional">`, 'Only if Amazon shows the same list price. Always fill in the price — it is used by the price filter.')}
           <div class="off-prev" id="off-prev"></div>
         </section>
         <section class="card"><h2>Amazon button</h2>
-          ${field('Amazon affiliate link', `<input name="buyUrl" value="${esc(p.buyUrl || '')}" placeholder="https://amzn.to/xxxxxxx">`, 'amzn.to ya amazon.com link (tag ke saath). Button par “View on Amazon” aayega aur link nofollow/sponsored hoga.')}
+          ${field('Amazon affiliate link', `<input name="buyUrl" value="${esc(p.buyUrl || '')}" placeholder="https://amzn.to/xxxxxxx">`, 'amzn.to or amazon.com link (with your tag). The button shows “View on Amazon” and the link is marked nofollow/sponsored.')}
         </section>
         <section class="card"><h2>Display</h2>
           ${field('Badge', `<select name="badge"><option value="">None</option>${st.badgesList.map((b) => `<option ${p.badge === b ? 'selected' : ''}>${esc(b)}</option>`).join('')}</select>`)}
@@ -376,7 +376,7 @@
             ${field('Rating (0–5)', `<input name="rating" type="number" min="0" max="5" step="0.1" value="${esc(p.rating)}">`)}
             ${field('Reviews', `<input name="reviews" type="number" min="0" step="1" value="${esc(p.reviews)}">`)}
           </div>
-          <label class="check"><input type="checkbox" name="hidden" ${p.hidden ? 'checked' : ''}> Website par chhupayein (hidden)</label>
+          <label class="check"><input type="checkbox" name="hidden" ${p.hidden ? 'checked' : ''}> Hide on website</label>
         </section>
         <div class="form-actions">
           <button class="btn btn-primary btn-block" type="submit">${icon('check', 18)} Save product</button>
@@ -387,13 +387,13 @@
     </form>`;
 
     const form = $('#pform'), E = form.elements;
-    const fillCats = () => { const d = E.dept.value; const cats = st.categories.filter((c) => c.dept === d); $('#cat-sel').innerHTML = cats.length ? cats.map((c) => `<option value="${c.id}" ${p.category === c.id ? 'selected' : ''}>${esc(c.name)}</option>`).join('') : '<option value="">— pehle category banayein —</option>'; };
+    const fillCats = () => { const d = E.dept.value; const cats = st.categories.filter((c) => c.dept === d); $('#cat-sel').innerHTML = cats.length ? cats.map((c) => `<option value="${c.id}" ${p.category === c.id ? 'selected' : ''}>${esc(c.name)}</option>`).join('') : '<option value="">— create a category first —</option>'; };
     const drawPhotos = () => {
-      $('#photos').innerHTML = photos.length ? photos.map((src, i) => `<div class="ph ${i === 0 ? 'is-main' : ''}">${thumb(src, 'ph-img')}${i === 0 ? '<span class="ph-tag">Main</span>' : `<button type="button" class="ph-btn" data-main="${i}" title="Make main">${icon('star', 14)}</button>`}<button type="button" class="ph-btn del" data-rm="${i}" title="Remove">${icon('x', 14)}</button></div>`).join('') : `<div class="ph-empty">${icon('bag', 26)}<span>Abhi koi photo nahi</span></div>`;
+      $('#photos').innerHTML = photos.length ? photos.map((src, i) => `<div class="ph ${i === 0 ? 'is-main' : ''}">${thumb(src, 'ph-img')}${i === 0 ? '<span class="ph-tag">Main</span>' : `<button type="button" class="ph-btn" data-main="${i}" title="Make main">${icon('star', 14)}</button>`}<button type="button" class="ph-btn del" data-rm="${i}" title="Remove">${icon('x', 14)}</button></div>`).join('') : `<div class="ph-empty">${icon('bag', 26)}<span>No photos yet</span></div>`;
     };
     const drawHls = () => { $('#hls').innerHTML = p.highlights.map((h, i) => `<div class="li-row"><input value="${esc(h)}" data-hl="${i}" placeholder="e.g. 100% cotton"><button type="button" class="icon-btn" data-hlrm="${i}">${icon('x', 16)}</button></div>`).join(''); };
     const drawSpecs = () => { $('#specs').innerHTML = specs.map(([k, val], i) => `<div class="li-row two"><input value="${esc(k)}" data-sk="${i}" placeholder="Name (e.g. Material)"><input value="${esc(val)}" data-sv="${i}" placeholder="Value (e.g. Cotton)"><button type="button" class="icon-btn" data-sprm="${i}">${icon('x', 16)}</button></div>`).join(''); };
-    const offPrev = () => { const pr = +E.price.value, op = +E.oldPrice.value; $('#off-prev').innerHTML = pr && op > pr ? `<span class="badge sale">-${Math.round((1 - pr / op) * 100)}% OFF</span> customer ko ${money(op - pr)} ki bachat dikhegi` : ''; };
+    const offPrev = () => { const pr = +E.price.value, op = +E.oldPrice.value; $('#off-prev').innerHTML = pr && op > pr ? `<span class="badge sale">-${Math.round((1 - pr / op) * 100)}% OFF</span> shoppers see a saving of ${money(op - pr)} (only when prices are shown)` : ''; };
     fillCats(); drawPhotos(); drawHls(); drawSpecs(); offPrev();
 
     E.dept.onchange = () => { p.category = ''; fillCats(); };
@@ -411,26 +411,26 @@
       if (m) { const [x] = photos.splice(+m.dataset.main, 1); photos.unshift(x); drawPhotos(); }
       if (r) { photos.splice(+r.dataset.rm, 1); drawPhotos(); }
     };
-    $('#purl-add').onclick = () => { const u = $('#purl').value.trim(); if (!/^https?:\/\/|^images\//.test(u)) { toast('Sahi photo link daalein (https://...)', true); return; } photos.push(u); $('#purl').value = ''; drawPhotos(); };
+    $('#purl-add').onclick = () => { const u = $('#purl').value.trim(); if (!/^https?:\/\/|^images\//.test(u)) { toast('Please enter a valid photo link (https://...)', true); return; } photos.push(u); $('#purl').value = ''; drawPhotos(); };
     $('#upl').onchange = async (e) => {
       const files = [...e.target.files]; e.target.value = '';
       for (const f of files) {
         const ph = document.createElement('div'); ph.className = 'ph loading'; ph.innerHTML = '<span class="spin"></span>'; $('#photos').appendChild(ph);
-        try { photos.push(await uploadImage(f, E.title.value || f.name.replace(/\.\w+$/, ''))); toast('Photo upload ho gayi'); } catch (er) { toast(er.message, true); }
+        try { photos.push(await uploadImage(f, E.title.value || f.name.replace(/\.\w+$/, ''))); toast('Photo uploaded'); } catch (er) { toast(er.message, true); }
         drawPhotos();
       }
     };
-    const del = $('#pdel'); if (del) del.onclick = async () => { if (await confirmBox('Delete product?', `"${existing.title}" delete ho jayega.`)) { st.products = st.products.filter((x) => x.id !== existing.id); markDirty(); toast('Product deleted'); go('products'); } };
+    const del = $('#pdel'); if (del) del.onclick = async () => { if (await confirmBox('Delete product?', `"${existing.title}" will be deleted.`)) { st.products = st.products.filter((x) => x.id !== existing.id); markDirty(); toast('Product deleted'); go('products'); } };
 
     form.onsubmit = (e) => {
       e.preventDefault();
       const f = E, errs = [];
       const title = f.title.value.trim(), price = Math.round(+f.price.value * 100) / 100, oldPrice = f.oldPrice.value ? Math.round(+f.oldPrice.value * 100) / 100 : null;
-      if (!title) errs.push('Product name likhein');
-      if (!(price > 0)) errs.push('Price likhein');
-      if (!f.category.value) errs.push('Category chunein');
-      if (!photos.length) errs.push('Kam az kam ek photo lagayein');
-      if (f.buyUrl.value && !/^https:\/\/(www\.)?(amzn\.to|amazon\.com|a\.co)\//i.test(f.buyUrl.value.trim())) errs.push('Amazon link https://amzn.to/... ya https://www.amazon.com/... hona chahiye');
+      if (!title) errs.push('Enter a product name');
+      if (!(price > 0)) errs.push('Enter a price');
+      if (!f.category.value) errs.push('Choose a category');
+      if (!photos.length) errs.push('Add at least one photo');
+      if (f.buyUrl.value && !/^https:\/\/(www\.)?(amzn\.to|amazon\.com|a\.co)\//i.test(f.buyUrl.value.trim())) errs.push('The Amazon link must start with https://amzn.to/ or https://www.amazon.com/');
       if (errs.length) { toast(errs.join(' · '), true); return; }
       const out = {
         id: existing ? existing.id : nextId(),
@@ -447,16 +447,16 @@
       if (!out.gallery.length) delete out.gallery;
       if (existing) st.products[st.products.indexOf(existing)] = out; else st.products.push(out);
       markDirty();
-      toast(existing ? 'Product updated — ab Publish dabayein' : 'Product added — ab Publish dabayein');
+      toast(existing ? 'Product updated — now click Publish' : 'Product added — now click Publish');
       go('products');
     };
   }
-  function v404() { $('#view').innerHTML = `<div class="card empty">${icon('search', 28)}<p>Yeh product nahi mila.</p><a class="btn btn-ghost" href="#products">Back to products</a></div>`; }
+  function v404() { $('#view').innerHTML = `<div class="card empty">${icon('search', 28)}<p>This product was not found.</p><a class="btn btn-ghost" href="#products">Back to products</a></div>`; }
 
   /* ---------------- Categories ---------------- */
   function viewCategories(v) {
     const st = S.store;
-    v.innerHTML = `<p class="muted intro">Har department ke andar categories. Naam badalne ke liye seedha type karein.</p>
+    v.innerHTML = `<p class="muted intro">Categories inside each department. Type directly to rename one.</p>
       <div class="cat-grid">${st.departments.map((d) => `<section class="card"><div class="card-head"><h2>${esc(d.name)}</h2><span class="muted small">${st.products.filter((p) => p.dept === d.id).length} products</span></div>
         <div class="cats">${st.categories.filter((c) => c.dept === d.id).map((c) => `<div class="li-row"><input value="${esc(c.name)}" data-cname="${c.id}"><span class="cnt">${st.products.filter((p) => p.category === c.id).length}</span><button class="icon-btn danger" data-cdel="${c.id}" title="Delete">${icon('x', 16)}</button></div>`).join('')}</div>
         <form class="li-row add" data-cadd="${d.id}"><input placeholder="New category name" required><button class="btn btn-dark btn-sm">Add</button></form>
@@ -465,8 +465,8 @@
     v.onclick = async (e) => {
       const b = e.target.closest('[data-cdel]'); if (!b) return;
       const c = st.categories.find((x) => x.id === b.dataset.cdel), n = st.products.filter((p) => p.category === c.id).length;
-      if (n) { toast(`"${c.name}" me ${n} products hain — pehle unki category badlein`, true); return; }
-      if (await confirmBox('Delete category?', `"${c.name}" delete ho jayegi.`)) { st.categories = st.categories.filter((x) => x !== c); markDirty(); viewCategories(v); }
+      if (n) { toast(`"${c.name}" has ${n} products — move them to another category first`, true); return; }
+      if (await confirmBox('Delete category?', `"${c.name}" will be deleted.`)) { st.categories = st.categories.filter((x) => x !== c); markDirty(); viewCategories(v); }
     };
     v.onsubmit = (e) => {
       e.preventDefault(); const f = e.target.closest('[data-cadd]'); const name = f.querySelector('input').value.trim(); if (!name) return;
@@ -478,7 +478,7 @@
   /* ---------------- Departments ---------------- */
   function viewDepartments(v) {
     const st = S.store;
-    v.innerHTML = `<p class="muted intro">Departments homepage aur menu me dikhte hain. Photo portrait (lambi) behtar lagti hai.</p>
+    v.innerHTML = `<p class="muted intro">Departments appear on the homepage and in the menu. Portrait (tall) photos look best.</p>
       <div class="dept-list">${st.departments.map((d, i) => `<section class="card dept">
         <div class="dept-img">${thumb(d.image, 'di')}<label class="btn btn-ghost btn-sm upl">${icon('upload', 14)} Change photo<input type="file" accept="image/*" hidden data-dimg="${i}"></label></div>
         <div class="dept-f">
@@ -500,11 +500,11 @@
     const imgF = (k, label) => field(label, `<div class="img-in">${thumb(st.siteImages[k], 'th')}<input value="${esc(st.siteImages[k])}" data-si="${k}"></div>`);
     v.innerHTML = `<div class="set-grid">
       <section class="card"><h2>Store</h2>${f('storeName', 'Store name')}${f('tagline', 'Tagline')}${f('perPage', 'Products per page', '', 'number')}</section>
-      <section class="card"><h2>Amazon</h2>${f('amazonTag', 'Amazon Associates tag', 'Jaise: zimostore-20 (sirf un products par lagta hai jin ka apna link nahi)')}
-        ${field('Prices', `<label class="chk"><input type="checkbox" data-cfgbool="showPrices" ${C.showPrices ? 'checked' : ''}> Website par $ prices dikhayein</label>`, 'Off (recommended): price ki jagah “Check price on Amazon”. On karein to prices hamesha Amazon ke mutabiq update rakhein.')}</section>
-      <section class="card"><h2>Contact</h2>${f('email', 'Email')}${f('location', 'Location line', 'Jaise: Serving readers across the United States')}</section>
-      <section class="card"><h2>Social links</h2>${['instagram', 'facebook', 'tiktok', 'youtube'].map((k) => field(k[0].toUpperCase() + k.slice(1), `<input value="${esc(C.social[k])}" data-soc="${k}" placeholder="https://...">`)).join('')}</section>
-      <section class="card"><h2>Disclosure</h2>${field('Affiliate disclosure (har page par)', `<textarea rows="4" data-cfg="disclosure">${esc(C.disclosure)}</textarea>`)}</section>
+      <section class="card"><h2>Amazon</h2>${f('amazonTag', 'Amazon Associates tag', 'Example: zimostore-20 (used only for products without their own Amazon link)')}
+        ${field('Prices', `<label class="chk"><input type="checkbox" data-cfgbool="showPrices" ${C.showPrices ? 'checked' : ''}> Show $ prices on the website</label>`, 'Off (recommended): shows “Check price on Amazon” instead of a price. If you turn this on, always keep prices up to date with Amazon.')}</section>
+      <section class="card"><h2>Contact</h2>${f('email', 'Email')}${f('location', 'Location line', 'Example: Serving readers across the United States')}</section>
+      <section class="card"><h2>Social links</h2>${['instagram', 'facebook', 'tiktok', 'youtube'].map((k) => field({ instagram: 'Instagram', facebook: 'Facebook', tiktok: 'TikTok', youtube: 'YouTube' }[k], `<input value="${esc(C.social[k])}" data-soc="${k}" placeholder="https://...">`)).join('')}</section>
+      <section class="card"><h2>Disclosure</h2>${field('Affiliate disclosure (shown on every page)', `<textarea rows="4" data-cfg="disclosure">${esc(C.disclosure)}</textarea>`)}</section>
       <section class="card wide"><h2>Banner & page photos</h2>
         <div class="row2">${imgF('promoFashion', 'Homepage banner 1')}${imgF('promoBeauty', 'Homepage banner 2')}${imgF('blogHero', 'Guides page')}${imgF('aboutHero', 'About page')}${imgF('contactHero', 'Contact page')}</div>
       </section>

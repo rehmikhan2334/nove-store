@@ -8,7 +8,7 @@ const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const icon = Icons.icon;
 
-/* Safe localStorage (kuch browsers me block hota hai) */
+/* Safe localStorage (some browsers block it) */
 const Save = {
   get(k, d) { try { const v = localStorage.getItem('zimo_' + k); return v ? JSON.parse(v) : d; } catch { return d; } },
   set(k, v) { try { localStorage.setItem('zimo_' + k, JSON.stringify(v)); } catch { /* ignore */ } },
@@ -30,8 +30,8 @@ const deptById = (id) => departments.find((d) => d.id === id);
 const badgeClass = (b) => 'b-' + String(b).toLowerCase().replace(/[^a-z]+/g, '-');
 /* US format: $1,299.99 */
 const money = (n) => Number(n).toLocaleString('en-US', { style: 'currency', currency: 'USD' });
-/* Amazon policy: static prices jaldi purani ho jati hain. showPrices = false (default) par
-   price ki jagah "Check price on Amazon" dikhta hai. Admin → Settings se on/off karein. */
+/* Amazon policy: static prices go out of date quickly. With showPrices = false (default)
+   the site shows "Check price on Amazon" instead. Toggle it in Admin → Settings. */
 const showPrices = () => CONFIG.showPrices === true;
 /* US date format MM/DD/YYYY */
 const usDate = (d = new Date()) => `${String(d.getMonth() + 1).padStart(2, '0')}/${String(d.getDate()).padStart(2, '0')}/${d.getFullYear()}`;
@@ -45,7 +45,7 @@ function img(src, alt, { eager = false, cls = '' } = {}) {
 }
 /* All photos of a product: main + gallery */
 const photosOf = (p) => [p.image, ...(p.gallery || [])].filter(Boolean);
-/* Category photo = first product photo in that category (ya category me "image" de dein) */
+/* Category photo = first product photo in that category (or set an "image" on the category) */
 const catImage = (c) => c.image || (products.find((p) => p.category === c.id) || {}).image || '';
 
 function stars(r, size = 14) {
@@ -59,8 +59,8 @@ function priceHTML(p, big = false) {
 }
 
 /* ---------- Amazon affiliate links ----------
-   Har product ka apna Amazon link (amzn.to ya amazon.com/...?tag=) admin me "Amazon link" field me daalein.
-   Link cloak/redirect nahi hota — seedha Amazon par jata hai. */
+   Add each product's own Amazon link (amzn.to or amazon.com/...?tag=) in the admin "Amazon link" field.
+   Links are not cloaked or redirected — they go straight to Amazon. */
 function amazonHref(p) {
   if (p.buyUrl) return p.buyUrl;
   const tag = CONFIG.amazonTag ? '&tag=' + encodeURIComponent(CONFIG.amazonTag) : '';

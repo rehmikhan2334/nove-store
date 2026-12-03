@@ -116,8 +116,8 @@ function buildFooter() {
 }
 
 /* ---------- Smart sticky filter sidebar ----------
-   Sidebar page ke saath scroll hota hai aur phir chipak jata hai —
-   lamba ho to neeche tak pohanch kar rukta hai (koi scrollbar nahi). */
+   The sidebar scrolls with the page and then sticks —
+   if it is taller than the screen, it stops at its bottom edge (no inner scrollbar). */
 function fitSidebar() {
   const f = $('.filters'); if (!f || getComputedStyle(f).display === 'none') return;
   const hdr = $('.hdr'), top = (hdr ? hdr.offsetHeight : 0) + 20;

@@ -1,10 +1,10 @@
 /* =========================================================
    ZimoStore — STORE DATA
-   Yeh file Admin Dashboard (admin.html) khud update karta hai.
-   Prices US Dollar me hain. CONFIG.showPrices = false ho to site par
-   price ki jagah "Check price on Amazon" dikhta hai (Amazon policy ke liye behtar).
-   CONFIG.amazonTag me apna Associates tag likhein (jaise: zimostore-20).
-   Haath se edit karein to sirf JSON format kharab na ho.
+   This file is updated automatically by the Admin Dashboard (admin.html).
+   Prices are in US dollars. If CONFIG.showPrices is false, the site shows
+   "Check price on Amazon" instead of prices (safer for Amazon's policy).
+   Put your Associates tag in CONFIG.amazonTag (for example: zimostore-20).
+   If you edit it by hand, keep the JSON format valid.
    ========================================================= */
 const STORE = {
   "CONFIG": {
