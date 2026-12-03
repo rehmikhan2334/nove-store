@@ -1,133 +1,159 @@
-/* All pages. Each returns { title, html, after() } */
+/* All pages. Each returns { title, html, after?() } */
 
 const crumbs = (items) => `<nav class="crumbs" aria-label="Breadcrumb"><a href="#/">Home</a>${items.map(([t, h]) => `${icon('chev', 14)}${h ? `<a href="${h}">${esc(t)}</a>` : `<span>${esc(t)}</span>`}`).join('')}</nav>`;
+const deptIcon = { 'home-decor': 'home', fashion: 'shirt', kitchen: 'pot', baby: 'baby', beauty: 'lips' };
+const countIn = (key, val) => products.filter((p) => p[key] === val).length;
 
 /* ================= HOME ================= */
 function pageHome() {
+  const deals = products.filter((p) => offPct(p) > 0).sort((a, b) => offPct(b) - offPct(a));
   const best = products.filter((p) => p.badge === 'Best Seller');
-  const trending = products.filter((p) => ['Trending', "Editor's Pick", 'New'].includes(p.badge));
-  const deals = products.filter((p) => p.badge === 'Deal');
-  const h1 = byId(4), h2 = byId(16);
-  const roomCount = (id) => products.filter((p) => p.rooms.includes(id)).length;
-  const styleArt = { Boho: ['#D9734E', '#C9A27E'], Modern: ['#1E1E24', '#C9A24A'], Farmhouse: ['#A9805E', '#F2E3D0'], Minimalist: ['#E8DCCB', '#8FA58C'], Vintage: ['#B5654A', '#2A4D5C'], Coastal: ['#7FA7B5', '#F2E3D0'] };
+  const heroP = [byId(13), byId(33)];
+  const brands = [...new Set(products.map((p) => p.brand))];
+  const popular = ['vases', 'women', 'shoes', 'cookware', 'appliances', 'toys', 'skincare', 'fragrance', 'lighting', 'bags-watches', 'feeding', 'makeup'].map(catById);
 
   return {
     title: `${CONFIG.storeName} — ${CONFIG.tagline}`,
     html: `
-    <section class="hero"><div class="wrap"><div class="hero-card">
+    <section class="hero"><div class="wrap hero-grid">
       <div class="hero-copy">
-        <span class="eyebrow" style="color:#E9A487">Hand-picked home decor</span>
-        <h1>Make your home <i>beautifully</i> yours.</h1>
-        <p>We test, compare and curate the best-loved home decor on Amazon, so you can skip the endless scrolling and shop only what is worth it.</p>
-        <div class="hero-cta"><a class="btn btn-primary" href="#/shop">Shop Decor ${icon('chev', 16)}</a><a class="btn btn-ghost" href="#/blog">Get Inspired</a></div>
-        <div class="hero-stats"><div><b>${products.length}+</b><span>Curated picks</span></div><div><b>${categories.length}</b><span>Categories</span></div><div><b>4.5★+</b><span>Avg. buyer rating</span></div></div>
+        <span class="eyebrow">New season · ${departments.length} departments</span>
+        <h1>Everything you love,<br><i>beautifully</i> curated.</h1>
+        <p>Home decor, fashion, kitchen, baby and beauty from brands you trust. Hand-picked quality, fair prices and fast delivery across Pakistan.</p>
+        <div class="hero-cta"><a class="btn btn-primary btn-lg" href="#/shop">Start Shopping ${icon('chev', 16)}</a><a class="btn btn-ghost btn-lg" href="#/shop?sort=discount">View Deals</a></div>
+        <div class="hero-chips">${departments.map((d) => `<a href="#/shop?dept=${d.id}">${icon(deptIcon[d.id], 16)}${esc(d.name)}</a>`).join('')}</div>
       </div>
-      <div class="hero-art">${Art.room('#D9734E', '#8FA58C')}
-        <a class="hero-float f1" href="#/product/${h1.slug}"><span class="t">${media(h1)}</span><span><b>${esc(h1.title.split(' with')[0])}</b><small>Editor's Pick</small></span></a>
-        <a class="hero-float f2" href="#/product/${h2.slug}"><span class="t">${media(h2)}</span><span><b>Arched Gold Mirror</b><small>Best Seller</small></span></a>
+      <div class="hero-mosaic">
+        <a class="m m1" href="#/shop?dept=fashion">${img(deptById('fashion').image, 'Fashion', { eager: true })}<span>Fashion</span></a>
+        <a class="m m2" href="#/shop?dept=home-decor">${img(deptById('home-decor').image, 'Home decor', { eager: true })}<span>Home Decor</span></a>
+        <a class="m m3" href="#/shop?dept=beauty">${img(deptById('beauty').image, 'Beauty', { eager: true })}<span>Beauty</span></a>
+        <a class="float f1" href="#/product/${heroP[0].slug}"><span class="t">${img(heroP[0].image, '')}</span><span><b>${esc(heroP[0].title)}</b>${priceHTML(heroP[0])}</span></a>
+        <div class="float f2"><span class="ring">${icon('truck', 18)}</span><span><b>Cash on delivery</b><small>Fast delivery all over Pakistan</small></span></div>
       </div>
-    </div></div></section>
+    </div></section>
 
     <section class="section-sm"><div class="wrap trust">
-      <div><span class="ic-wrap">${icon('sparkle', 22)}</span><span><b>Hand-picked only</b><span>Every product reviewed</span></span></div>
-      <div><span class="ic-wrap">${icon('truck', 22)}</span><span><b>Fast Amazon delivery</b><span>Prime eligible items</span></span></div>
-      <div><span class="ic-wrap">${icon('shield', 22)}</span><span><b>Secure checkout</b><span>You buy directly on Amazon</span></span></div>
-      <div><span class="ic-wrap">${icon('refresh', 22)}</span><span><b>Easy returns</b><span>Amazon return policy</span></span></div>
+      <div><span class="ic-wrap">${icon('truck', 22)}</span><span><b>Free delivery</b><span>On orders over ${money(CONFIG.freeDeliveryOver)}</span></span></div>
+      <div><span class="ic-wrap">${icon('shield', 22)}</span><span><b>Cash on delivery</b><span>Pay when it arrives</span></span></div>
+      <div><span class="ic-wrap">${icon('refresh', 22)}</span><span><b>Easy exchange</b><span>7-day hassle-free exchange</span></span></div>
+      <div><span class="ic-wrap">${icon('sparkle', 22)}</span><span><b>Trusted brands</b><span>Quality-checked products</span></span></div>
     </div></section>
 
     <section class="section"><div class="wrap">
-      <div class="sec-head"><div><span class="eyebrow">Browse</span><h2>Shop by category</h2></div><a class="link" href="#/categories">All categories ${icon('chev', 16)}</a></div>
-      <div class="cat-grid">${categories.slice(0, 12).map((c) => `<a class="cat-tile reveal" href="#/shop?cat=${c.id}"><span class="img">${Art.svg(c.art, ...c.colors)}</span><b>${esc(c.name)}</b><span>${products.filter((p) => p.category === c.id).length} picks</span></a>`).join('')}</div>
+      <div class="sec-head"><div><span class="eyebrow">Departments</span><h2>Shop by department</h2></div><a class="link" href="#/categories">All categories ${icon('chev', 16)}</a></div>
+      <div class="dept-grid">${departments.map((d) => `<a class="dept-card reveal" href="#/shop?dept=${d.id}">${img(d.image, d.name)}<span class="lbl"><span class="ic-pill">${icon(deptIcon[d.id], 18)}</span><b>${esc(d.name)}</b><span>${countIn('dept', d.id)} products · ${esc(d.blurb)}</span></span></a>`).join('')}</div>
     </div></section>
 
     <section class="section" style="padding-top:0"><div class="wrap">
-      <div class="sec-head"><div><span class="eyebrow">Most loved</span><h2>Today's top picks</h2><p>The decor our readers buy again and again.</p></div>${railNav('r-best')}</div>
+      <div class="deal-bar">
+        <div><span class="eyebrow" style="color:#F3B08F">Flash deals</span><h2>Today's best offers</h2></div>
+        <div class="countdown" id="countdown" aria-label="Deal ends in"><span><b data-t="h">00</b>Hours</span><span><b data-t="m">00</b>Mins</span><span><b data-t="s">00</b>Secs</span></div>
+        ${railNav('r-deals')}
+      </div>
+      ${rail('r-deals', deals)}
+    </div></section>
+
+    <section class="section" style="padding-top:12px"><div class="wrap">
+      <div class="sec-head"><div><span class="eyebrow">Trending now</span><h2>Shop by department</h2></div>
+        <div class="seg" role="tablist">${departments.map((d, i) => `<button role="tab" class="${i === 0 ? 'on' : ''}" data-action="dept-tab" data-d="${d.id}">${esc(d.short)}</button>`).join('')}</div></div>
+      <div class="grid g4" id="dept-tab-grid">${products.filter((p) => p.dept === departments[0].id).slice(0, 8).map(card).join('')}</div>
+      <div style="text-align:center;margin-top:28px"><a class="btn btn-ghost" id="dept-tab-link" href="#/shop?dept=${departments[0].id}">View all ${esc(departments[0].name)} ${icon('chev', 16)}</a></div>
+    </div></section>
+
+    <section class="section"><div class="wrap promo-grid">
+      <a class="promo reveal" href="#/shop?dept=fashion">${img(photo('fashion,woman', 61, 1100, 700), 'New fashion')}<span class="txt"><span class="eyebrow" style="color:#F3B08F">New arrivals</span><h2>The new season edit</h2><p>Fresh styles for him & her — up to 25% off.</p><span class="btn btn-primary">Shop Fashion</span></span></a>
+      <a class="promo reveal" href="#/shop?dept=beauty">${img(photo('skincare,beauty', 62, 900, 700), 'Beauty')}<span class="txt"><span class="eyebrow" style="color:#F3B08F">Glow up</span><h2>Beauty essentials</h2><p>Skincare, makeup & fragrance you'll love.</p><span class="btn btn-light">Shop Beauty</span></span></a>
+    </div></section>
+
+    <section class="section" style="padding-top:0"><div class="wrap">
+      <div class="sec-head"><div><span class="eyebrow">Explore</span><h2>Popular categories</h2></div></div>
+      <div class="cat-grid">${popular.map((c, i) => `<a class="cat-tile reveal" href="#/shop?cat=${c.id}"><span class="img">${img(photo(c.kw, 700 + i, 400, 400), c.name)}</span><b>${esc(c.name)}</b><span>${countIn('category', c.id)} items</span></a>`).join('')}</div>
+    </div></section>
+
+    <section class="section"><div class="wrap">
+      <div class="sec-head"><div><span class="eyebrow">Most loved</span><h2>Best sellers</h2><p>The products our customers order again and again.</p></div>${railNav('r-best')}</div>
       ${rail('r-best', best)}
     </div></section>
 
-    <section class="section" style="padding-top:20px"><div class="wrap">
-      <div class="sec-head"><div><span class="eyebrow">Rooms</span><h2>Shop by room</h2></div><a class="link" href="#/shop">View everything ${icon('chev', 16)}</a></div>
-      <div class="room-grid">${rooms.slice(0, 5).map((r, i) => `<a class="room-tile reveal" href="#/shop?room=${r.id}">${Art.room(r.colors[0], r.colors[1], { wall: ['#EFE5D8', '#E7EDE6', '#F3E8DC', '#E3ECEF', '#ECE6DE'][i] })}<span class="lbl"><span><b>${esc(r.name)}</b><span>${roomCount(r.id)} products</span></span><span class="arrow">${icon('chev', 18)}</span></span></a>`).join('')}</div>
-    </div></section>
+    <section class="section-sm"><div class="wrap"><div class="brands"><span>Brands we work with</span>${brands.map((b) => `<a href="#/shop?brand=${encodeURIComponent(b)}">${esc(b)}</a>`).join('')}</div></div></section>
 
     <section class="section"><div class="wrap">
-      <div class="sec-head"><div><span class="eyebrow">Find your vibe</span><h2>Shop by style</h2></div></div>
-      <div class="style-row">${styles.map((s) => `<a class="style-chip" href="#/shop?style=${s}"><span class="dot">${Art.svg('vase', styleArt[s][0], styleArt[s][1], '#F2E3D0', { variant: 1 })}</span>${s}</a>`).join('')}</div>
+      <div class="sec-head"><div><span class="eyebrow">Journal</span><h2>Guides & inspiration</h2></div><a class="link" href="#/blog">All guides ${icon('chev', 16)}</a></div>
+      <div class="post-grid g4">${posts.map(postCard).join('')}</div>
     </div></section>
 
-    <section class="section" style="padding-top:0"><div class="wrap promo-grid">
-      <div class="promo dark reveal">${Art.room('#D9734E', '#C9A27E', { wall: '#E9DCCB' })}<div class="txt"><span class="eyebrow" style="color:#E9A487">Style guide</span><h2>Shop the Boho Living Room look</h2><p>Warm textures, terracotta tones and natural fibres, all in one place.</p><a class="btn btn-primary" href="#/shop?style=Boho">Shop the look</a></div></div>
-      <div class="promo sage reveal">${Art.svg('plant', '#5E7D5A', '#D9734E', '#8FA58C', { bg: '#EEF3ED', noBg: true })}<div class="txt"><span class="eyebrow">Under $25</span><h2>Small budget, big impact</h2><p>Easy upgrades that cost less than dinner out.</p><a class="btn btn-dark" href="#/shop?budget=under-25">Shop under $25</a></div></div>
-    </div></section>
-
-    <section class="section" style="padding-top:20px"><div class="wrap">
-      <div class="sec-head"><div><span class="eyebrow">Fresh finds</span><h2>Trending & editor's picks</h2></div>${railNav('r-trend')}</div>
-      ${rail('r-trend', trending)}
-    </div></section>
-
-    ${deals.length ? `<section class="section" style="padding-top:20px"><div class="wrap">
-      <div class="sec-head"><div><span class="eyebrow">Limited time</span><h2>Deals worth grabbing</h2><p>Prices change often on Amazon. Check the latest deal before it is gone.</p></div><a class="link" href="#/shop?badge=Deal">All deals ${icon('chev', 16)}</a></div>
-      <div class="grid g4">${deals.slice(0, 4).map(card).join('')}</div>
-    </div></section>` : ''}
-
-    <section class="section"><div class="wrap">
-      <div class="sec-head"><div><span class="eyebrow">Journal</span><h2>Decor guides & ideas</h2></div><a class="link" href="#/blog">All guides ${icon('chev', 16)}</a></div>
-      <div class="post-grid">${posts.map(postCard).join('')}</div>
-    </div></section>
-
-    <section class="section" style="padding-top:20px"><div class="wrap">${newsletter()}</div></section>`,
+    <section class="section" style="padding-top:12px"><div class="wrap">${newsletter()}</div></section>`,
+    after() { return startCountdown(); },
   };
 }
 
+function startCountdown() {
+  const el = $('#countdown'); if (!el) return;
+  const tick = () => {
+    const now = new Date(), end = new Date(now); end.setHours(24, 0, 0, 0);
+    let s = Math.max(0, Math.floor((end - now) / 1000));
+    const h = Math.floor(s / 3600); s -= h * 3600; const m = Math.floor(s / 60); s -= m * 60;
+    const set = (k, v) => { const b = el.querySelector(`[data-t="${k}"]`); if (b) b.textContent = String(v).padStart(2, '0'); };
+    set('h', h); set('m', m); set('s', s);
+  };
+  tick(); const t = setInterval(tick, 1000);
+  return () => clearInterval(t);
+}
+
 function postCard(p) {
-  return `<a class="post reveal" href="#/blog/${p.slug}"><div class="cover">${Art.room(p.colors[0], p.colors[1])}<span class="tag">${esc(p.tag)}</span></div>
-    <div class="body"><div class="info">${esc(p.date)} · ${esc(p.read)} read</div><h3>${esc(p.title)}</h3><p>${esc(p.excerpt)}</p><span class="link">Read guide ${icon('chev', 16)}</span></div></a>`;
+  return `<a class="post reveal" href="#/blog/${p.slug}"><div class="cover">${img(p.image, p.title)}<span class="tag">${esc(p.tag)}</span></div>
+    <div class="body"><div class="info">${esc(p.date)} · ${esc(p.read)} read</div><h3>${esc(p.title)}</h3><p>${esc(p.excerpt)}</p><span class="link">Read more ${icon('chev', 16)}</span></div></a>`;
 }
 function newsletter() {
-  return `<div class="news"><div><span class="eyebrow" style="color:#fff">Newsletter</span><h2>Get weekly decor finds in your inbox</h2><p>New picks, price drops and styling ideas. No spam, unsubscribe anytime.</p></div>
-    <div><form data-form="news"><input type="email" required placeholder="Enter your email address" aria-label="Email"><button class="btn btn-dark" type="submit">Subscribe</button></form><small>Join thousands of home lovers. We respect your privacy.</small></div></div>`;
+  return `<div class="news"><div><span class="eyebrow" style="color:#fff">Newsletter</span><h2>Get 10% off your first order</h2><p>Be the first to know about new arrivals, deals and exclusive offers.</p></div>
+    <div><form data-form="news"><input type="email" required placeholder="Enter your email address" aria-label="Email"><button class="btn btn-dark" type="submit">Subscribe</button></form><small>No spam. Unsubscribe anytime.</small></div></div>`;
 }
 
 /* ================= SHOP / SEARCH ================= */
 function readFilters(q) {
   const list = (k) => (q.get(k) || '').split(',').filter(Boolean);
-  return { q: q.get('q') || '', cat: q.get('cat') || '', room: list('room'), style: list('style'), budget: list('budget'), color: list('color'), badge: q.get('badge') || '', sort: q.get('sort') || 'featured', page: Math.max(1, +q.get('page') || 1) };
+  return { q: q.get('q') || '', dept: q.get('dept') || '', cat: list('cat'), brand: list('brand'), budget: list('budget'), rating: q.get('rating') || '', badge: q.get('badge') || '', sort: q.get('sort') || 'featured', page: Math.max(1, +q.get('page') || 1) };
 }
 function applyFilters(f, skip) {
   let items = f.q ? searchProducts(f.q) : products.slice();
-  if (f.cat && skip !== 'cat') items = items.filter((p) => p.category === f.cat);
-  if (f.room.length && skip !== 'room') items = items.filter((p) => p.rooms.some((r) => f.room.includes(r)));
-  if (f.style.length && skip !== 'style') items = items.filter((p) => f.style.includes(p.style));
-  if (f.budget.length && skip !== 'budget') items = items.filter((p) => f.budget.includes(p.budget));
-  if (f.color.length && skip !== 'color') items = items.filter((p) => f.color.includes(p.color));
+  if (f.dept && skip !== 'dept') items = items.filter((p) => p.dept === f.dept);
+  if (f.cat.length && skip !== 'cat') items = items.filter((p) => f.cat.includes(p.category));
+  if (f.brand.length && skip !== 'brand') items = items.filter((p) => f.brand.includes(p.brand));
+  if (f.budget.length && skip !== 'budget') items = items.filter((p) => f.budget.some((id) => { const b = budgets.find((x) => x.id === id); return b && p.price >= b.min && p.price <= b.max; }));
+  if (f.rating && skip !== 'rating') items = items.filter((p) => p.rating >= +f.rating);
   if (f.badge && skip !== 'badge') items = items.filter((p) => p.badge === f.badge);
   return items;
 }
 const sorters = {
-  featured: (a, b) => (b.badge ? 1 : 0) - (a.badge ? 1 : 0) || b.score - a.score,
-  best: (a, b) => (b.badge === 'Best Seller') - (a.badge === 'Best Seller') || b.score - a.score,
-  top: (a, b) => b.score - a.score,
+  featured: (a, b) => (b.badge ? 1 : 0) - (a.badge ? 1 : 0) || b.rating - a.rating,
+  best: (a, b) => (b.badge === 'Best Seller') - (a.badge === 'Best Seller') || b.reviews - a.reviews,
+  'price-asc': (a, b) => a.price - b.price,
+  'price-desc': (a, b) => b.price - a.price,
+  rating: (a, b) => b.rating - a.rating || b.reviews - a.reviews,
+  discount: (a, b) => offPct(b) - offPct(a),
   new: (a, b) => (b.badge === 'New') - (a.badge === 'New') || b.id - a.id,
-  az: (a, b) => a.title.localeCompare(b.title),
 };
 
 function filtersHTML(f, pre = 'd') {
-  const count = (key, val) => applyFilters(f, key).filter((p) => (key === 'cat' ? p.category === val : key === 'room' ? p.rooms.includes(val) : key === 'badge' ? p.badge === val : p[key] === val)).length;
-  const check = (key, val, label, type = 'checkbox') => {
+  const n = (key, test) => applyFilters(f, key).filter(test).length;
+  const box = (key, val, label, count, type = 'checkbox') => {
     const on = type === 'radio' ? f[key] === val : f[key].includes(val);
-    return `<label class="fopt"><input type="${type}" name="${pre}-${key}" data-filter="${key}" value="${esc(val)}" ${on ? 'checked' : ''}><span>${esc(label)}</span><span class="n">${count(key, val)}</span></label>`;
+    return `<label class="fopt"><input type="${type}" name="${pre}-${key}" data-filter="${key}" value="${esc(val)}" ${on ? 'checked' : ''}><span>${esc(label)}</span>${count != null ? `<span class="n">${count}</span>` : ''}</label>`;
   };
+  const cats = categories.filter((c) => !f.dept || c.dept === f.dept);
+  const brands = [...new Set(products.filter((p) => !f.dept || p.dept === f.dept).map((p) => p.brand))].sort();
   return `
-    <details class="fgroup" open><summary>Category ${icon('down', 16)}</summary><div class="fopts">
-      <label class="fopt"><input type="radio" name="${pre}-cat" data-filter="cat" value="" ${!f.cat ? 'checked' : ''}><span>All Home Decor</span></label>
-      ${categories.map((c) => check('cat', c.id, c.name, 'radio')).join('')}</div></details>
-    <details class="fgroup" open><summary>Room ${icon('down', 16)}</summary><div class="fopts">${rooms.map((r) => check('room', r.id, r.name)).join('')}</div></details>
-    <details class="fgroup" open><summary>Style ${icon('down', 16)}</summary><div class="fopts">${styles.map((s) => check('style', s, s)).join('')}</div></details>
-    <details class="fgroup" open><summary>Budget ${icon('down', 16)}</summary><div class="fopts">${budgets.map((b) => check('budget', b.id, b.name)).join('')}</div></details>
-    <details class="fgroup" open><summary>Color ${icon('down', 16)}</summary><div class="swatches">${colorsList.map((c) => `<button class="swatch ${f.color.includes(c.id) ? 'on' : ''}" style="background:${c.hex}" data-action="color" data-val="${c.id}" title="${c.name}" aria-label="${c.name}"></button>`).join('')}</div></details>
-    <details class="fgroup" open><summary>Highlights ${icon('down', 16)}</summary><div class="fopts">
-      <label class="fopt"><input type="radio" name="${pre}-badge" data-filter="badge" value="" ${!f.badge ? 'checked' : ''}><span>Any</span></label>
-      ${badgesList.map((b) => check('badge', b, b, 'radio')).join('')}</div></details>
+    <details class="fgroup" open><summary>Department ${icon('down', 16)}</summary><div class="fopts">
+      <label class="fopt"><input type="radio" name="${pre}-dept" data-filter="dept" value="" ${!f.dept ? 'checked' : ''}><span>All departments</span></label>
+      ${departments.map((d) => box('dept', d.id, d.name, n('dept', (p) => p.dept === d.id), 'radio')).join('')}</div></details>
+    <details class="fgroup" open><summary>Category ${icon('down', 16)}</summary><div class="fopts">${cats.map((c) => box('cat', c.id, c.name, n('cat', (p) => p.category === c.id))).join('')}</div></details>
+    <details class="fgroup" open><summary>Price ${icon('down', 16)}</summary><div class="fopts">${budgets.map((b) => box('budget', b.id, b.name, n('budget', (p) => p.price >= b.min && p.price <= b.max))).join('')}</div></details>
+    <details class="fgroup"><summary>Brand ${icon('down', 16)}</summary><div class="fopts">${brands.map((b) => box('brand', b, b, n('brand', (p) => p.brand === b))).join('')}</div></details>
+    <details class="fgroup" open><summary>Customer rating ${icon('down', 16)}</summary><div class="fopts">
+      ${[['', 'Any rating'], ['4.7', '4.7 & up'], ['4.5', '4.5 & up']].map(([v, l]) => `<label class="fopt"><input type="radio" name="${pre}-rating" data-filter="rating" value="${v}" ${f.rating === v ? 'checked' : ''}><span>${v ? stars(+v, 12) + ' ' : ''}${l}</span></label>`).join('')}</div></details>
+    <details class="fgroup"><summary>Offers ${icon('down', 16)}</summary><div class="fopts">
+      <label class="fopt"><input type="radio" name="${pre}-badge" data-filter="badge" value="" ${!f.badge ? 'checked' : ''}><span>All products</span></label>
+      ${badgesList.map((b) => box('badge', b, b, n('badge', (p) => p.badge === b), 'radio')).join('')}</div></details>
     <button class="btn btn-ghost btn-sm fclear btn-block" data-action="clear-filters">Clear all filters</button>`;
 }
 
@@ -137,40 +163,44 @@ function pageShop(_, q) {
   const per = CONFIG.perPage, pages = Math.max(1, Math.ceil(all.length / per));
   const page = Math.min(f.page, pages);
   const items = all.slice((page - 1) * per, page * per);
-  const cat = catById(f.cat);
-  const label = f.q || (cat ? cat.name : f.style.length === 1 ? f.style[0] + ' decor' : f.room.length === 1 ? (roomById(f.room[0]) || {}).name : f.badge ? f.badge + 's' : 'home decor');
-  const heading = f.q ? `Results for “${esc(f.q)}”` : cat ? cat.name : f.badge === 'Deal' ? "Today's Deals" : f.style.length === 1 ? `${f.style[0]} Home Decor` : f.room.length === 1 ? `${(roomById(f.room[0]) || {}).name} Decor` : 'All Home Decor';
+  const dept = deptById(f.dept);
+  const oneCat = f.cat.length === 1 ? catById(f.cat[0]) : null;
+  const label = f.q || (oneCat ? oneCat.name : dept ? dept.name : f.brand.length === 1 ? f.brand[0] : 'all products');
+  const heading = f.q ? `Results for “${esc(f.q)}”` : oneCat ? oneCat.name : dept ? dept.name : f.sort === 'discount' ? "Today's Deals" : f.brand.length === 1 ? f.brand[0] : 'All Products';
 
   const chips = [];
   if (f.q) chips.push(['q', f.q, `“${f.q}”`]);
-  if (cat) chips.push(['cat', cat.id, cat.name]);
-  f.room.forEach((r) => chips.push(['room', r, (roomById(r) || {}).name]));
-  f.style.forEach((s) => chips.push(['style', s, s]));
+  if (dept) chips.push(['dept', dept.id, dept.name]);
+  f.cat.forEach((c) => chips.push(['cat', c, (catById(c) || {}).name]));
   f.budget.forEach((b) => chips.push(['budget', b, budgets.find((x) => x.id === b).name]));
-  f.color.forEach((c) => chips.push(['color', c, colorsList.find((x) => x.id === c).name]));
+  f.brand.forEach((b) => chips.push(['brand', b, b]));
+  if (f.rating) chips.push(['rating', f.rating, `${f.rating}★ & up`]);
   if (f.badge) chips.push(['badge', f.badge, f.badge]);
 
   const cards = items.map(card);
   if (cards.length > 6) {
-    cards.splice(6, 0, `<div class="grid-promo reveal"><div class="txt"><span class="eyebrow" style="color:#E9A487">Shop the look</span><h3>The cosy bedroom edit</h3><p>Soft lighting, chunky knits and calm colours, picked by our editors.</p><a class="btn btn-primary btn-sm" href="#/blog/cozy-bedroom-essentials">See the edit</a></div><div class="art">${Art.room('#C9A27E', '#8FA58C', { wall: '#E9DCCB' })}</div></div>`);
+    const d = dept || departments[(page + 1) % departments.length];
+    cards.splice(6, 0, `<a class="grid-promo reveal" href="#/shop?dept=${d.id}">${img(photo(d.id === 'home-decor' ? 'bedroom,interior' : d.id === 'kitchen' ? 'kitchen,cooking' : d.id === 'baby' ? 'baby,toys' : d.id === 'beauty' ? 'makeup,beauty' : 'fashion,street', 81, 1200, 500), d.name)}<span class="txt"><span class="eyebrow" style="color:#F3B08F">${esc(d.name)}</span><h3>New in ${esc(d.name)}</h3><p>${esc(d.blurb)} — handpicked for you.</p><span class="btn btn-primary btn-sm">Explore now</span></span></a>`);
   }
 
   const pager = () => {
     if (pages < 2) return '';
-    const link = (n) => { const qq = new URLSearchParams(q); qq.set('page', n); return '#/shop?' + qq.toString(); };
+    const link = (num) => { const qq = new URLSearchParams(q); qq.set('page', num); return '#/shop?' + qq.toString(); };
     const nums = [];
     for (let i = 1; i <= pages; i++) { if (i === 1 || i === pages || Math.abs(i - page) <= 1) nums.push(i); else if (nums[nums.length - 1] !== '…') nums.push('…'); }
-    return `<nav class="pager" aria-label="Pagination"><a class="${page === 1 ? 'off' : ''}" href="${link(page - 1)}">${icon('chevL', 16)} Prev</a>${nums.map((n) => (n === '…' ? '<span class="dots">…</span>' : `<a class="${n === page ? 'on' : ''}" href="${link(n)}">${n}</a>`)).join('')}<a class="${page === pages ? 'off' : ''}" href="${link(page + 1)}">Next ${icon('chev', 16)}</a></nav>`;
+    return `<nav class="pager" aria-label="Pagination"><a class="${page === 1 ? 'off' : ''}" href="${link(page - 1)}">${icon('chevL', 16)} Prev</a>${nums.map((x) => (x === '…' ? '<span class="dots">…</span>' : `<a class="${x === page ? 'on' : ''}" href="${link(x)}">${x}</a>`)).join('')}<a class="${page === pages ? 'off' : ''}" href="${link(page + 1)}">Next ${icon('chev', 16)}</a></nav>`;
   };
-
   const recent = Recent.list.map(byId).filter(Boolean).slice(0, 8);
   const from = all.length ? (page - 1) * per + 1 : 0, to = Math.min(page * per, all.length);
+
+  const banner = dept && !f.q ? `<div class="dept-banner">${img(dept.image, dept.name, { eager: true })}<div class="txt"><span class="eyebrow" style="color:#F3B08F">Department</span><h1>${esc(oneCat ? oneCat.name : dept.name)}</h1><p>${esc(dept.blurb)}</p>
+      <div class="sub-chips">${categories.filter((c) => c.dept === dept.id).map((c) => `<a class="${f.cat.includes(c.id) ? 'on' : ''}" href="#/shop?dept=${dept.id}&cat=${c.id}">${esc(c.name)}</a>`).join('')}</div></div></div>` : '';
 
   return {
     title: `${heading} — ${CONFIG.storeName}`,
     html: `<div class="wrap">
-      ${crumbs(cat ? [['Home Decor', '#/shop'], [cat.name]] : [['Home Decor', f.q ? '#/shop' : null], ...(f.q ? [['Search']] : [])])}
-      <div class="page-title"><div><h1 style="font-size:clamp(26px,3.4vw,40px)">${heading}</h1><p>${cat ? esc(cat.blurb) + '. ' : ''}Curated picks, delivered by Amazon.</p></div></div>
+      ${crumbs([['Shop', dept || f.q || oneCat ? '#/shop' : null], ...(dept ? [[dept.name, oneCat ? '#/shop?dept=' + dept.id : null]] : []), ...(oneCat ? [[oneCat.name]] : []), ...(f.q ? [['Search']] : [])])}
+      ${banner || `<div class="page-title"><div><h1 style="font-size:clamp(26px,3.4vw,40px)">${heading}</h1><p>Quality products from trusted brands, delivered to your door.</p></div></div>`}
       <div class="shop">
         <aside class="filters" aria-label="Filters">${filtersHTML(f)}</aside>
         <div>
@@ -179,12 +209,12 @@ function pageShop(_, q) {
             <div class="rb-right">
               <button class="btn btn-ghost btn-sm filter-btn" data-action="open-filters">${icon('filter', 16)} Filters${chips.length ? ` (${chips.length})` : ''}</button>
               <div class="sel"><label class="sr" for="sort">Sort by</label><select id="sort" data-action-change="sort">
-                ${[['featured', 'Sort: Featured'], ['best', 'Best Sellers'], ['top', 'Top Rated'], ['new', 'Newest'], ['az', 'Name: A to Z']].map(([v, t]) => `<option value="${v}" ${f.sort === v ? 'selected' : ''}>${t}</option>`).join('')}
+                ${[['featured', 'Sort: Featured'], ['best', 'Best Sellers'], ['price-asc', 'Price: Low to High'], ['price-desc', 'Price: High to Low'], ['rating', 'Top Rated'], ['discount', 'Biggest Discount'], ['new', 'Newest']].map(([v, t]) => `<option value="${v}" ${f.sort === v ? 'selected' : ''}>${t}</option>`).join('')}
               </select>${icon('down', 14)}</div>
             </div>
           </div>
           ${chips.length ? `<div class="chips">${chips.map(([k, v, t]) => `<span class="chip">${esc(t)}<button data-action="remove-filter" data-key="${k}" data-val="${esc(v)}" aria-label="Remove ${esc(t)}">${icon('x', 12)}</button></span>`).join('')}<button class="chip-clear" data-action="clear-filters">Clear all</button></div>` : ''}
-          ${items.length ? `<div class="grid">${cards.join('')}</div>${pager()}` : `<div class="empty"><div class="ic-wrap">${icon('search', 30)}</div><h3>No products found</h3><p>Try removing a filter or searching for something like “vase”, “mirror” or “boho”.</p><button class="btn btn-dark" data-action="clear-filters">Clear filters</button></div>`}
+          ${items.length ? `<div class="grid">${cards.join('')}</div>${pager()}` : `<div class="empty"><div class="ic-wrap">${icon('search', 30)}</div><h3>No products found</h3><p>Try removing a filter or searching for something like “dress”, “lamp” or “serum”.</p><button class="btn btn-dark" data-action="clear-filters">Clear filters</button></div>`}
         </div>
       </div>
       ${recent.length ? `<section class="section" style="padding-bottom:0"><div class="sec-head"><div><span class="eyebrow">Your history</span><h2>Recently viewed</h2></div>${railNav('r-recent')}</div>${rail('r-recent', recent)}</section>` : ''}
@@ -201,51 +231,48 @@ function pageProduct([slug]) {
   const p = bySlug(slug);
   if (!p) return pageNotFound();
   Recent.add(p.id);
-  const cat = catById(p.category);
-  const related = products.filter((x) => x.id !== p.id && (x.category === p.category || x.style === p.style)).sort((a, b) => (b.category === p.category) - (a.category === p.category) || b.score - a.score).slice(0, 8);
-  const views = [0, 1, 2, 3];
-  const roomNames = p.rooms.map((r) => (roomById(r) || {}).name).join(', ');
+  const cat = catById(p.category), dept = deptById(p.dept);
+  const pics = photosOf(p);
+  const related = products.filter((x) => x.id !== p.id && x.dept === p.dept).sort((a, b) => (b.category === p.category) - (a.category === p.category) || b.rating - a.rating).slice(0, 8);
+  const off = offPct(p);
 
   return {
     title: `${p.title} — ${CONFIG.storeName}`,
     bodyClass: 'has-sticky',
     html: `<div class="wrap">
-      ${crumbs([['Home Decor', '#/shop'], [cat.name, '#/shop?cat=' + cat.id], [p.title.length > 40 ? p.title.slice(0, 40) + '…' : p.title]])}
+      ${crumbs([[dept.name, '#/shop?dept=' + dept.id], [cat.name, `#/shop?dept=${dept.id}&cat=${cat.id}`], [p.title.length > 38 ? p.title.slice(0, 38) + '…' : p.title]])}
       <div class="pd" style="margin-top:22px">
         <div class="gallery">
-          <div class="thumbs">${views.map((v) => `<button class="${v === 0 ? 'on' : ''}" data-action="thumb" data-v="${v}" aria-label="View image ${v + 1}">${media(p, v)}</button>`).join('')}</div>
-          <div class="main-img" id="main-img">${p.badge ? `<span class="badge ${badgeClass(p.badge)}">${esc(p.badge)}</span>` : ''}${media(p, 0)}</div>
+          <div class="thumbs">${pics.map((src, i) => `<button class="${i === 0 ? 'on' : ''}" data-action="thumb" data-src="${esc(src)}" aria-label="View photo ${i + 1}">${img(src, '')}</button>`).join('')}</div>
+          <div class="main-img" id="main-img">${p.badge ? `<span class="badge ${badgeClass(p.badge)}">${esc(p.badge)}</span>` : ''}${img(pics[0], p.title, { eager: true })}</div>
         </div>
         <div class="pd-info">
-          <a class="cat" href="#/shop?cat=${cat.id}">${esc(cat.name)}</a>
+          <a class="cat" href="#/shop?brand=${encodeURIComponent(p.brand)}">${esc(p.brand)}</a>
           <h1>${esc(p.title)}</h1>
-          <div class="pd-row">
-            <span class="score-big"><span class="ring" style="--v:${p.score * 10}"><span>${p.score.toFixed(1)}</span></span><span><b>ZimoStore Score</b><small>Our editors' rating</small></span></span>
-            <span class="pill brand">${esc(p.style)}</span><span class="pill">${esc(roomNames)}</span>
-          </div>
+          <div class="pd-row">${stars(p.rating, 16)}<b>${p.rating.toFixed(1)}</b><span>(${p.reviews} reviews)</span><span class="sep"></span><span class="instock">${icon('check', 14)} In stock</span></div>
+          ${priceHTML(p, true)}
+          ${off ? `<p class="save">You save ${money(p.oldPrice - p.price)} (${off}%)</p>` : ''}
           <p class="pd-desc">${esc(p.description)}</p>
           <ul class="hl">${p.highlights.map((h) => `<li><span class="ck">${icon('check', 14)}</span><span>${esc(h)}</span></li>`).join('')}</ul>
           <div class="buy-box" id="buy-box">
-            <div class="row"><b>Price & availability</b><span>${icon('truck', 16)} Ships from Amazon</span></div>
-            <div class="btns"><a class="btn btn-primary" ${buyAttrs(p)}>Buy on Amazon ${icon('ext', 18)}</a>
-              <button class="btn btn-ghost ${Wish.has(p.id) ? 'on' : ''}" data-action="wish" data-id="${p.id}" aria-label="Save to wishlist">${icon('heart', 20)}</button></div>
-            <div class="note">${icon('info', 16)}<span>Price and availability are shown on Amazon and may change. ${esc(CONFIG.disclosure)}</span></div>
+            <div class="btns">${buyBtn(p, { cls: 'btn btn-primary' })}
+              <button class="btn btn-ghost sq ${Wish.has(p.id) ? 'on' : ''}" data-action="wish" data-id="${p.id}" aria-label="Save to wishlist">${icon('heart', 20)}</button></div>
+            <ul class="perks"><li>${icon('truck', 18)}<span><b>Free delivery</b> on orders over ${money(CONFIG.freeDeliveryOver)}</span></li><li>${icon('shield', 18)}<span><b>Cash on delivery</b> available nationwide</span></li><li>${icon('refresh', 18)}<span><b>7-day exchange</b> on unused items</span></li></ul>
           </div>
-          <div class="why"><b>Why we love it</b><p>${esc(p.why)}</p></div>
           <div class="share-row">Share: <button data-action="share">${icon('share', 16)} Copy link</button></div>
         </div>
       </div>
 
       <div class="tabs" id="tabs">
-        <div class="tabs-head"><button class="on" data-action="tab" data-t="0">Details</button><button data-action="tab" data-t="1">Specifications</button><button data-action="tab" data-t="2">How we pick</button></div>
-        <div class="tab on"><div class="prose"><p>${esc(p.description)}</p><p>${esc(p.why)}</p><h3>Works best in</h3><p>${esc(roomNames)} · ${esc(p.style)} style</p></div></div>
-        <div class="tab"><table class="specs"><tbody>${Object.entries(p.specs).map(([k, v]) => `<tr><th>${esc(k)}</th><td>${esc(v)}</td></tr>`).join('')}<tr><th>Style</th><td>${esc(p.style)}</td></tr><tr><th>Sold by</th><td>Amazon.com & partners</td></tr></tbody></table></div>
-        <div class="tab"><div class="prose"><p>Every product on ZimoStore is hand-picked. We look at real buyer reviews, materials, value for money and how well a piece works in real homes. We only list items with consistently strong ratings on Amazon.</p><p>${esc(CONFIG.disclosure)} This never changes our picks or your price.</p></div></div>
+        <div class="tabs-head"><button class="on" data-action="tab" data-t="0">Description</button><button data-action="tab" data-t="1">Specifications</button><button data-action="tab" data-t="2">Delivery & Returns</button></div>
+        <div class="tab on"><div class="prose"><p>${esc(p.description)}</p><ul>${p.highlights.map((h) => `<li>${esc(h)}</li>`).join('')}</ul></div></div>
+        <div class="tab"><table class="specs"><tbody><tr><th>Brand</th><td>${esc(p.brand)}</td></tr>${Object.entries(p.specs).map(([k, v]) => `<tr><th>${esc(k)}</th><td>${esc(v)}</td></tr>`).join('')}<tr><th>Category</th><td>${esc(dept.name)} › ${esc(cat.name)}</td></tr></tbody></table></div>
+        <div class="tab"><div class="prose"><p>Orders are delivered within 2–5 working days across Pakistan. Delivery is free on orders over ${money(CONFIG.freeDeliveryOver)}.</p><p>Cash on delivery is available. Unused items in original packaging can be exchanged within 7 days of delivery. Contact us on WhatsApp for any help with your order.</p></div></div>
       </div>
 
-      ${related.length ? `<section class="section" style="padding-bottom:0"><div class="sec-head"><div><span class="eyebrow">More like this</span><h2>You may also like</h2></div>${railNav('r-rel')}</div>${rail('r-rel', related)}</section>` : ''}
+      ${related.length ? `<section class="section" style="padding-bottom:0"><div class="sec-head"><div><span class="eyebrow">More from ${esc(dept.name)}</span><h2>You may also like</h2></div>${railNav('r-rel')}</div>${rail('r-rel', related)}</section>` : ''}
     </div>
-    <div class="sticky-buy" id="sticky-buy"><span class="t">${media(p)}</span><b>${esc(p.title)}</b><a class="btn btn-primary" ${buyAttrs(p)}>Buy on Amazon</a></div>`,
+    <div class="sticky-buy" id="sticky-buy"><span class="t">${img(p.image, '')}</span><span class="nm"><b>${esc(p.title)}</b>${priceHTML(p)}</span>${buyBtn(p, { cls: 'btn btn-primary', label: 'Buy Now' })}</div>`,
     after() {
       const buy = $('#buy-box'), bar = $('#sticky-buy');
       if (!buy || !bar || !('IntersectionObserver' in window)) return;
@@ -261,8 +288,11 @@ function pageCategories() {
   return {
     title: `All Categories — ${CONFIG.storeName}`,
     html: `<div class="wrap">${crumbs([['Categories']])}
-      <div class="page-title"><div><h1 style="font-size:clamp(26px,3.4vw,40px)">All categories</h1><p>Everything you need to style every corner of your home.</p></div></div>
-      <div class="post-grid">${categories.map((c) => { const n = products.filter((p) => p.category === c.id).length; return `<a class="post reveal" href="#/shop?cat=${c.id}"><div class="cover">${Art.svg(c.art, ...c.colors)}</div><div class="body"><div class="info">${n} curated picks</div><h3>${esc(c.name)}</h3><p>${esc(c.blurb)}</p><span class="link">Shop ${esc(c.name)} ${icon('chev', 16)}</span></div></a>`; }).join('')}</div>
+      <div class="page-title"><div><h1 style="font-size:clamp(26px,3.4vw,40px)">All categories</h1><p>Browse every department and category in one place.</p></div></div>
+      ${departments.map((d, di) => `<section class="cat-section reveal">
+        <a class="cat-side" href="#/shop?dept=${d.id}">${img(d.image, d.name)}<span><span class="ic-pill">${icon(deptIcon[d.id], 18)}</span><b>${esc(d.name)}</b><span>${countIn('dept', d.id)} products</span></span></a>
+        <div class="cat-list">${categories.filter((c) => c.dept === d.id).map((c, i) => `<a href="#/shop?dept=${d.id}&cat=${c.id}"><span class="img">${img(photo(c.kw, 800 + di * 10 + i, 400, 400), c.name)}</span><b>${esc(c.name)}</b><span>${countIn('category', c.id)} items ${icon('chev', 14)}</span></a>`).join('')}</div>
+      </section>`).join('')}
     </div>`,
   };
 }
@@ -270,9 +300,9 @@ function pageCategories() {
 /* ================= BLOG ================= */
 function pageBlog() {
   return {
-    title: `Decor Guides — ${CONFIG.storeName}`,
+    title: `Guides — ${CONFIG.storeName}`,
     html: `<div class="wrap">
-      <div class="page-hero"><span class="eyebrow" style="color:#E9A487">The ZimoStore Journal</span><h1>Decor guides, ideas & honest picks</h1><p>Practical styling advice and curated shopping lists for every room and budget.</p></div>
+      <div class="page-hero">${img(photo('lifestyle,home', 91, 1400, 600), '')}<div class="txt"><span class="eyebrow" style="color:#F3B08F">The ZimoStore Journal</span><h1>Guides, ideas & inspiration</h1><p>Style tips and shopping guides for home, fashion, kitchen, baby and beauty.</p></div></div>
       <section class="section"><div class="post-grid">${posts.map(postCard).join('')}</div></section>
       ${newsletter()}
     </div>`,
@@ -282,20 +312,19 @@ function pagePost([slug]) {
   const post = posts.find((x) => x.slug === slug);
   if (!post) return pageNotFound();
   const picks = post.products.map(byId).filter(Boolean);
-  const body = post.body.map(([t, txt], i) => `${i === 2 ? `<div class="inline-picks">${picks.slice(0, 3).map(card).join('')}</div>` : ''}<${t}>${esc(txt)}</${t}>`).join('');
+  const body = post.body.map(([t, txt], i) => `${i === 3 ? `<div class="inline-picks">${picks.slice(0, 3).map(card).join('')}</div>` : ''}<${t}>${esc(txt)}</${t}>`).join('');
   return {
     title: `${post.title} — ${CONFIG.storeName}`,
     html: `<div class="wrap">${crumbs([['Guides', '#/blog'], [post.tag]])}
       <div style="max-width:860px;margin-top:20px"><span class="eyebrow">${esc(post.tag)}</span><h1 style="font-size:clamp(28px,4vw,48px)">${esc(post.title)}</h1>
       <div class="article-meta"><span>By ZimoStore Editors</span><span>·</span><span>${esc(post.date)}</span><span>·</span><span>${esc(post.read)} read</span></div></div>
-      <div class="article-hero">${Art.room(post.colors[0], post.colors[1], { align: 'xMidYMax' })}</div>
+      <div class="article-hero">${img(post.image, post.title, { eager: true })}</div>
       <div class="article-layout">
         <article class="prose"><p style="font-size:18px;color:var(--ink)">${esc(post.excerpt)}</p>${body}
-          <h2>Shop this guide</h2><div class="inline-picks">${picks.map(card).join('')}</div>
-          <p style="font-size:13px;color:var(--muted)">${esc(CONFIG.disclosure)}</p></article>
-        <aside class="aside-box"><h4>Products in this guide</h4>${picks.map((p) => `<div class="mini"><a class="t" href="#/product/${p.slug}">${media(p)}</a><div><b>${esc(p.title)}</b><a class="link" ${buyAttrs(p)}>View on Amazon ${icon('ext', 13)}</a></div></div>`).join('')}</aside>
+          <h2>Shop this guide</h2><div class="inline-picks">${picks.map(card).join('')}</div></article>
+        <aside class="aside-box"><h4>Products in this guide</h4>${picks.map((p) => `<div class="mini"><a class="t" href="#/product/${p.slug}">${img(p.image, '')}</a><div><b>${esc(p.title)}</b>${priceHTML(p)}</div></div>`).join('')}</aside>
       </div>
-      <section class="section" style="padding-bottom:0"><div class="sec-head"><h2>More guides</h2></div><div class="post-grid">${posts.filter((x) => x !== post).map(postCard).join('')}</div></section>
+      <section class="section" style="padding-bottom:0"><div class="sec-head"><h2>More guides</h2></div><div class="post-grid">${posts.filter((x) => x !== post).slice(0, 3).map(postCard).join('')}</div></section>
     </div>`,
   };
 }
@@ -306,8 +335,8 @@ function pageWishlist() {
   return {
     title: `Wishlist — ${CONFIG.storeName}`,
     html: `<div class="wrap">${crumbs([['Wishlist']])}
-      <div class="page-title"><div><h1 style="font-size:clamp(26px,3.4vw,40px)">Your wishlist</h1><p>${items.length ? `${items.length} saved ${items.length === 1 ? 'item' : 'items'}. Saved on this device.` : 'Save your favourite finds with the heart icon.'}</p></div></div>
-      ${items.length ? `<div class="grid g4">${items.map(card).join('')}</div>` : `<div class="empty"><div class="ic-wrap">${icon('heart', 30)}</div><h3>Your wishlist is empty</h3><p>Tap the heart on any product to save it here for later.</p><a class="btn btn-primary" href="#/shop">Start browsing</a></div>`}
+      <div class="page-title"><div><h1 style="font-size:clamp(26px,3.4vw,40px)">Your wishlist</h1><p>${items.length ? `${items.length} saved ${items.length === 1 ? 'item' : 'items'} · saved on this device` : 'Save your favourite products with the heart icon.'}</p></div></div>
+      ${items.length ? `<div class="grid g4">${items.map(card).join('')}</div>` : `<div class="empty"><div class="ic-wrap">${icon('heart', 30)}</div><h3>Your wishlist is empty</h3><p>Tap the heart on any product to save it here for later.</p><a class="btn btn-primary" href="#/shop">Start shopping</a></div>`}
     </div>`,
   };
 }
@@ -317,16 +346,16 @@ function pageAbout() {
   return {
     title: `About — ${CONFIG.storeName}`,
     html: `<div class="wrap">
-      <div class="page-hero"><span class="eyebrow" style="color:#E9A487">About ZimoStore</span><h1>We find the decor worth buying.</h1><p>ZimoStore is an independent home decor curation site. We do the research so you can shop with confidence.</p></div>
+      <div class="page-hero">${img(photo('shop,store', 92, 1400, 600), '')}<div class="txt"><span class="eyebrow" style="color:#F3B08F">About ZimoStore</span><h1>One store for everything you love.</h1><p>We partner with trusted brands to bring you quality home, fashion, kitchen, baby and beauty products at fair prices.</p></div></div>
       <section class="section"><div class="values">
-        <div class="card reveal"><div class="num">${products.length}+</div><h3>Curated products</h3><p>Only highly rated pieces with proven buyer satisfaction make the cut.</p></div>
-        <div class="card reveal"><div class="num">${categories.length}</div><h3>Decor categories</h3><p>From wall art to throws, every corner of your home is covered.</p></div>
-        <div class="card reveal"><div class="num">100%</div><h3>Independent</h3><p>Our picks are our own. Brands cannot pay to be featured.</p></div>
+        <div class="card reveal"><div class="num">${products.length}+</div><h3>Quality products</h3><p>Every product is checked for quality before we list it.</p></div>
+        <div class="card reveal"><div class="num">${new Set(products.map((p) => p.brand)).size}</div><h3>Partner brands</h3><p>We work directly with brands we trust.</p></div>
+        <div class="card reveal"><div class="num">${departments.length}</div><h3>Departments</h3><p>Home, fashion, kitchen, baby and beauty — all in one place.</p></div>
       </div></section>
-      <section class="section" style="padding-top:0"><div class="sec-head"><div><span class="eyebrow">How it works</span><h2>Shopping with ZimoStore</h2></div></div>
-        <div class="steps"><div class="card reveal"><h3>Browse our picks</h3><p>Explore by category, room or style and find pieces you love.</p></div><div class="card reveal"><h3>Click through to Amazon</h3><p>Every “Buy on Amazon” button takes you to the product on Amazon.com.</p></div><div class="card reveal"><h3>Buy safely on Amazon</h3><p>Checkout, delivery and returns are handled by Amazon.</p></div></div>
+      <section class="section" style="padding-top:0"><div class="sec-head"><div><span class="eyebrow">How it works</span><h2>Ordering is easy</h2></div></div>
+        <div class="steps"><div class="card reveal"><h3>Choose your products</h3><p>Browse by department, category or brand and find what you love.</p></div><div class="card reveal"><h3>Order in one tap</h3><p>Tap “Buy Now” to order instantly or confirm on WhatsApp.</p></div><div class="card reveal"><h3>Get it delivered</h3><p>Fast delivery across Pakistan with cash on delivery.</p></div></div>
       </section>
-      <div class="card narrow prose"><h2 style="margin-top:0">Our promise</h2><p>${esc(CONFIG.disclosure)} When you buy through our links we may earn a small commission at no extra cost to you. It helps us keep ZimoStore running and never influences which products we recommend.</p><a class="btn btn-primary" href="#/shop" style="text-decoration:none">Start shopping</a></div>
+      <div class="card narrow prose"><h2 style="margin-top:0">Our promise</h2><p>Honest prices, genuine products and real support. If something is not right, message us and we will make it right.</p><a class="btn btn-primary" href="#/shop" style="text-decoration:none">Start shopping</a></div>
     </div>`,
   };
 }
@@ -334,13 +363,16 @@ function pageContact() {
   return {
     title: `Contact — ${CONFIG.storeName}`,
     html: `<div class="wrap">
-      <div class="page-hero"><span class="eyebrow" style="color:#E9A487">Contact</span><h1>We'd love to hear from you</h1><p>Questions, product suggestions or partnership ideas? Send us a message.</p></div>
+      <div class="page-hero">${img(photo('office,desk', 93, 1400, 600), '')}<div class="txt"><span class="eyebrow" style="color:#F3B08F">Contact</span><h1>We're here to help</h1><p>Questions about an order, a product or a partnership? Get in touch.</p></div></div>
       <section class="section"><div class="contact-grid">
-        <div class="card"><h3>Get in touch</h3><p style="color:var(--muted);margin-top:6px">We usually reply within 1 to 2 business days.</p>
-          <div class="info-list"><div><span class="ic-wrap">${icon('mail', 20)}</span><span><b>Email</b><span>${esc(CONFIG.email)}</span></span></div>
-          <div><span class="ic-wrap">${icon('info', 20)}</span><span><b>Orders & returns</b><span>All orders are placed on Amazon. For order help, please contact Amazon customer service.</span></span></div></div></div>
+        <div class="card"><h3>Get in touch</h3><p style="color:var(--muted);margin-top:6px">We usually reply within a few hours.</p>
+          <div class="info-list">
+            <div><span class="ic-wrap">${icon('wa', 20)}</span><span><b>WhatsApp</b><a href="https://wa.me/${CONFIG.whatsapp}" target="_blank" rel="noopener">${esc(CONFIG.phone)}</a></span></div>
+            <div><span class="ic-wrap">${icon('mail', 20)}</span><span><b>Email</b><a href="mailto:${esc(CONFIG.email)}">${esc(CONFIG.email)}</a></span></div>
+            <div><span class="ic-wrap">${icon('pin', 20)}</span><span><b>Location</b><span>${esc(CONFIG.city)}</span></span></div>
+          </div></div>
         <form class="card" data-form="contact"><div class="two"><div class="field"><label for="c-name">Your name</label><input id="c-name" required></div><div class="field"><label for="c-email">Email</label><input id="c-email" type="email" required></div></div>
-          <div class="field"><label for="c-topic">Topic</label><select id="c-topic"><option>Product suggestion</option><option>General question</option><option>Partnership</option></select></div>
+          <div class="field"><label for="c-topic">Topic</label><select id="c-topic"><option>Order question</option><option>Product question</option><option>Brand partnership</option><option>Other</option></select></div>
           <div class="field"><label for="c-msg">Message</label><textarea id="c-msg" required></textarea></div>
           <button class="btn btn-primary" type="submit">Send message</button></form>
       </div></section>
@@ -351,21 +383,19 @@ function legalPage(title, eyebrow, html) {
   return { title: `${title} — ${CONFIG.storeName}`, html: `<div class="wrap">${crumbs([[title]])}<div class="card narrow prose" style="margin-top:22px"><span class="eyebrow">${eyebrow}</span><h1 style="font-size:clamp(28px,4vw,42px);margin-bottom:18px">${title}</h1>${html}</div></div>` };
 }
 function pageDisclosure() {
-  return legalPage('Affiliate Disclosure', 'Transparency', `
+  return legalPage('Partner Disclosure', 'Transparency', `
     <p><strong>${esc(CONFIG.disclosure)}</strong></p>
-    <p>ZimoStore is a participant in the Amazon Services LLC Associates Program, an affiliate advertising program designed to provide a means for sites to earn advertising fees by advertising and linking to Amazon.com.</p>
-    <h2>What this means for you</h2>
-    <ul><li>When you click a “Buy on Amazon” or “Check Price” button and make a purchase, we may earn a small commission.</li><li>You pay the same price. The commission comes from Amazon, not from you.</li><li>Prices, availability and delivery are set by Amazon and may change at any time.</li></ul>
-    <h2>Our independence</h2><p>We choose products based on quality, reviews and value. Brands cannot pay to be featured.</p>`);
+    <p>ZimoStore works with partner brands to sell their products. For some orders, the brand pays us a small commission. This never changes the price you pay.</p>
+    <h2>Our standards</h2><ul><li>We only list products we believe are good value.</li><li>Prices shown are set together with our partner brands.</li><li>Your order, delivery and exchange are handled with the same care for every product.</li></ul>`);
 }
 function pagePrivacy() {
   return legalPage('Privacy Policy', 'Legal', `
     <p>Last updated: December 2026</p>
-    <h2>Information we collect</h2><p>We do not require an account. Your wishlist and recently viewed items are stored only in your own browser on this device.</p>
-    <h2>Cookies & third parties</h2><p>When you click through to Amazon, Amazon may set cookies to track the referral so we can receive a commission. Amazon's own privacy notice applies on Amazon.com.</p>
-    <h2>Newsletter</h2><p>If you subscribe, we use your email only to send our newsletter. You can unsubscribe at any time.</p>
+    <h2>Information we collect</h2><p>When you place an order we collect your name, phone number and delivery address only to deliver your order.</p>
+    <h2>On this website</h2><p>Your wishlist and recently viewed products are stored only in your own browser on this device.</p>
+    <h2>Newsletter</h2><p>If you subscribe, we use your email only to send offers and updates. You can unsubscribe at any time.</p>
     <h2>Contact</h2><p>Questions? Email us at ${esc(CONFIG.email)}.</p>`);
 }
 function pageNotFound() {
-  return { title: `Page not found — ${CONFIG.storeName}`, html: `<div class="wrap nf"><div class="big">4<span>0</span>4</div><h2>This room is empty</h2><p>The page you are looking for has moved or no longer exists.</p><a class="btn btn-primary" href="#/">Back to home</a></div>` };
+  return { title: `Page not found — ${CONFIG.storeName}`, html: `<div class="wrap nf"><div class="big">4<span>0</span>4</div><h2>This page is out of stock</h2><p>The page you are looking for has moved or no longer exists.</p><a class="btn btn-primary" href="#/">Back to home</a></div>` };
 }

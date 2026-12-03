@@ -1,48 +1,44 @@
-# ZimoStore — Curated Home Decor (Amazon Affiliate Store)
+# ZimoStore — Home, Fashion, Kitchen, Baby & Beauty
 
-Modern, Amazon-style **home decor affiliate website** — plain HTML / CSS / JavaScript.
+Modern multi-department online store — plain HTML / CSS / JavaScript.
 Koi plugin, WordPress, Node.js ya third-party platform nahi. `index.html` browser me open karein, bas.
 
-**Live:** https://rehmikhan2334.github.io/zimostore/
+**Live (repo rename ke baad):** https://rehmikhan2334.github.io/zimostore/
+
+## 5 Departments
+| Department | Categories |
+|---|---|
+| Home Decor | Vases & Planters, Lamps & Lighting, Cushions & Throws, Wall Art & Mirrors |
+| Fashion | Women Clothing, Men Clothing, Shoes, Bags & Watches |
+| Kitchen | Cookware, Dinnerware & Mugs, Small Appliances, Storage & Organizers |
+| Baby | Baby Clothing, Toys & Play, Feeding, Nursery & Gear |
+| Beauty | Skincare, Makeup, Fragrance, Hair Care & Tools |
 
 ## Pages
-| Page | Link |
-|---|---|
-| Home (hero, categories, top picks, rooms, styles, deals, guides, newsletter) | `#/` |
-| Shop / Search — Amazon jaisa grid, filters, sort, pagination | `#/shop` , `#/shop?q=mirror` |
-| Category | `#/shop?cat=vases` |
-| Room / Style / Budget / Deals | `#/shop?room=bedroom` · `?style=Boho` · `?budget=under-25` · `?badge=Deal` |
-| Product detail (gallery, highlights, Buy on Amazon, specs, related) | `#/product/rattan-table-lamp` |
-| All categories | `#/categories` |
-| Blog / Guides + guide post | `#/blog` , `#/blog/boho-living-room-under-200` |
-| Wishlist (browser me save) | `#/wishlist` |
-| About, Contact, Affiliate Disclosure, Privacy, 404 | `#/about` … |
+- **Home** — hero, departments, flash deals with countdown, department tabs, banners, popular categories, best sellers, brands, guides, newsletter
+- **Shop / Search** — `#/shop` · department banner, filters (department, category, price, brand, rating, offers), sort (price, rating, discount), pagination
+- **Product** — `#/product/white-leather-sneakers` · photo gallery, price & discount, Buy Now / WhatsApp order, delivery info, specs, related products
+- **Categories, Guides (blog), Wishlist, About, Contact, Partner Disclosure, Privacy, 404**
+- Mega menu (desktop), slide-in menu & filter drawer (mobile), floating WhatsApp button
 
 ## Apne products kaise add karein
-Sirf **`js/data.js`** edit karni hai:
+Sirf **`js/data.js`** edit karein:
+1. `CONFIG` me `whatsapp` number, `phone`, `email`, `currency` likhein.
+2. `products` list me template copy karke naya product banayein.
+3. `image` me apni product photo ka URL dein (gallery ke liye `gallery: [...]`).
+4. `buyUrl` me brand ka partner/commission link dein → button **Buy Now** banega.
+   `buyUrl` khali ho to button **Order on WhatsApp** banega (product ka naam, price aur link ke saath message).
 
-1. `CONFIG.amazonTag` me apna Amazon Associates tag likhein (jaise `zimostore-20`).
-2. `products` list me ek product copy karke naya banayein (file me template diya hua hai).
-3. Amazon link ke liye inme se **ek** cheez dein:
-   - `amazonUrl` — Amazon par product khol kar SiteStripe se "Text" link copy karein, **ya**
-   - `asin` — sirf ASIN likh dein, link aapke tag ke saath khud ban jayega.
-4. `image` me SiteStripe image link ya apni photo ka URL dein. Khali chhorenge to demo illustration dikhegi.
-5. `category`, `rooms`, `style`, `color`, `budget`, `badge` se product khud sahi filters me aa jata hai.
-
-## Amazon rules (zaroor follow karein)
-- Amazon ki images download karke apne server par na lagayein (SiteStripe ya API use karein).
-- Prices ya Amazon star ratings hard-code na karein — isi liye button "Check Price on Amazon" hai.
-- Disclosure line footer aur product pages par already lagi hui hai.
+> Demo photos abhi **LoremFlickr** (keyword ke hisaab se free photos) se aa rahi hain — sirf demo ke liye.
+> Live karne se pehle har product ki apni photo laga dein. Agar koi photo load na ho to uski jagah ek saaf placeholder dikhta hai.
 
 ## Structure
 ```
 index.html
-css/style.css   -> design (brand colours :root me)
-js/data.js      -> CONFIG, categories, rooms, products, blog posts  <-- yahan edit karein
-js/art.js       -> demo SVG illustrations + icons
-js/ui.js        -> product card, links, wishlist, search
+css/style.css   -> design (colours :root me)
+js/data.js      -> CONFIG, departments, categories, products, blog   <-- yahan edit karein
+js/icons.js     -> UI icons
+js/ui.js        -> product card, price, buy/WhatsApp links, wishlist, search
 js/pages.js     -> sab pages
-js/app.js       -> router, header, footer, filters
+js/app.js       -> router, header (mega menu), footer, filters
 ```
-
-Hosting: GitHub Pages, cPanel ya kisi bhi static hosting par folder upload kar dein.
