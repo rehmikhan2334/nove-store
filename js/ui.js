@@ -1,4 +1,4 @@
-/* Helpers: storage, images, prices, buy links, product cards */
+/* Helpers: storage, images, prices, Amazon links, product cards */
 /* Store data comes from js/data.js (managed by admin.html) */
 const { CONFIG, departments, categories, badgesList, posts, siteImages } = STORE;
 const budgets = STORE.budgets.map((b) => ({ ...b, max: b.max == null ? Infinity : b.max }));
@@ -28,7 +28,14 @@ const bySlug = (s) => products.find((p) => p.slug === s);
 const catById = (id) => categories.find((c) => c.id === id);
 const deptById = (id) => departments.find((d) => d.id === id);
 const badgeClass = (b) => 'b-' + String(b).toLowerCase().replace(/[^a-z]+/g, '-');
-const money = (n) => `${CONFIG.currency} ${Number(n).toLocaleString('en-US')}`;
+/* US format: $1,299.99 */
+const money = (n) => Number(n).toLocaleString('en-US', { style: 'currency', currency: 'USD' });
+/* Amazon policy: static prices jaldi purani ho jati hain. showPrices = false (default) par
+   price ki jagah "Check price on Amazon" dikhta hai. Admin → Settings se on/off karein. */
+const showPrices = () => CONFIG.showPrices === true;
+/* US date format MM/DD/YYYY */
+const usDate = (d = new Date()) => `${String(d.getMonth() + 1).padStart(2, '0')}/${String(d.getDate()).padStart(2, '0')}/${d.getFullYear()}`;
+const today = () => usDate();
 const offPct = (p) => (p.oldPrice && p.oldPrice > p.price ? Math.round((1 - p.price / p.oldPrice) * 100) : 0);
 
 /* ---------- Images ----------
@@ -46,22 +53,25 @@ function stars(r, size = 14) {
   return `<span class="stars" aria-label="${r} out of 5">${[1, 2, 3, 4, 5].map((i) => `<span class="${i <= full ? 'on' : i - 0.5 === full ? 'half' : ''}">${icon('star', size)}</span>`).join('')}</span>`;
 }
 function priceHTML(p, big = false) {
+  if (!showPrices()) return `<div class="price check${big ? ' big' : ''}"><span>Check price on Amazon</span></div>`;
   const off = offPct(p);
   return `<div class="price${big ? ' big' : ''}"><b>${money(p.price)}</b>${off ? `<s>${money(p.oldPrice)}</s><span class="off">-${off}%</span>` : ''}</div>`;
 }
 
-/* ---------- Buy / order links ---------- */
-function buyHref(p) {
+/* ---------- Amazon affiliate links ----------
+   Har product ka apna Amazon link (amzn.to ya amazon.com/...?tag=) admin me "Amazon link" field me daalein.
+   Link cloak/redirect nahi hota — seedha Amazon par jata hai. */
+function amazonHref(p) {
   if (p.buyUrl) return p.buyUrl;
-  const url = location.href.split('#')[0] + '#/product/' + p.slug;
-  const msg = `Hi ${CONFIG.storeName}! I want to order:\n${p.title}\nPrice: ${money(p.price)}\n${url}`;
-  return `https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(msg)}`;
+  const tag = CONFIG.amazonTag ? '&tag=' + encodeURIComponent(CONFIG.amazonTag) : '';
+  return `https://www.amazon.com/s?k=${encodeURIComponent(p.title)}${tag}`;
 }
 function buyBtn(p, { cls = 'btn btn-primary', label } = {}) {
-  const wa = !p.buyUrl;
-  const text = label || (wa ? 'Order on WhatsApp' : 'Buy Now');
-  return `<a class="${cls}${wa ? ' is-wa' : ''}" href="${esc(buyHref(p))}" target="_blank" rel="noopener${p.buyUrl ? ' sponsored' : ''}" data-buy="${p.id}">${icon(wa ? 'wa' : 'bag', 17)}<span>${text}</span></a>`;
+  const text = label || (showPrices() ? 'View on Amazon' : 'Check Price on Amazon');
+  return `<a class="${cls} amz" href="${esc(amazonHref(p))}" target="_blank" rel="nofollow sponsored noopener" data-buy="${p.id}">${icon('ext', 16)}<span>${text}</span></a>`;
 }
+/* Disclosure line shown next to Amazon buttons */
+const disclosureNote = (cls = '') => `<p class="amz-note ${cls}">${icon('info', 14)}<span>${esc(CONFIG.disclosure)}</span></p>`;
 
 /* ---------- Cards ---------- */
 function card(p) {
@@ -79,7 +89,7 @@ function card(p) {
       <h3><a href="#/product/${p.slug}">${esc(p.title)}</a></h3>
       <span class="cat-name">${esc(cat ? cat.name : '')}</span>
       ${priceHTML(p)}
-      <div class="cta">${buyBtn(p, { cls: 'btn btn-dark btn-sm', label: 'Buy Now' })}<a class="btn btn-ghost btn-sm view" href="#/product/${p.slug}" aria-label="View details">${icon('chev', 16)}</a></div>
+      <div class="cta">${buyBtn(p, { cls: 'btn btn-dark btn-sm', label: 'View on Amazon' })}<a class="btn btn-ghost btn-sm view" href="#/product/${p.slug}" aria-label="View details">${icon('chev', 16)}</a></div>
     </div>
   </article>`;
 }

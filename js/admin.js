@@ -33,7 +33,7 @@
     view: 'dashboard', param: null, busy: false,
   };
   const markDirty = () => { S.dirty = JSON.stringify(S.store) !== JSON.stringify(S.base); LS.set('draft', S.dirty ? S.store : null); renderTopbar(); };
-  const money = (n) => `${S.store.CONFIG.currency} ${Number(n || 0).toLocaleString('en-US')}`;
+  const money = (n) => Number(n || 0).toLocaleString('en-US', { style: 'currency', currency: 'USD' });
   const deptName = (id) => (S.store.departments.find((d) => d.id === id) || {}).name || id;
   const catName = (id) => (S.store.categories.find((c) => c.id === id) || {}).name || id;
   const imgSrc = (src) => (S.previews[src] || src || '');
@@ -266,7 +266,7 @@
         <ol class="steps">
           <li><b>Add Product</b> par click karein, naam, price, department aur category bharein.</li>
           <li><b>Photos</b> me apne computer se photo upload karein (ya photo ka link paste karein).</li>
-          <li><b>Buy link</b> me brand ka product/commission link daalein — khali chhorenge to “Order on WhatsApp” button aayega.</li>
+          <li><b>Amazon link</b> me us product ka apna Amazon affiliate link daalein (amzn.to ya amazon.com/...?tag=aapka-tag-20). Khali chhorenge to Amazon search ka link (aapke tag ke saath) lagega.</li>
           <li><b>Save product</b> → upar <b>${S.auth.local ? 'Download data.js' : 'Publish'}</b> dabayein. Website 1–2 minute me update ho jayegi.</li>
         </ol>
       </section>`;
@@ -363,12 +363,12 @@
 
       <div class="pform-side">
         <section class="card"><h2>Pricing</h2>
-          ${field(`Price (${esc(st.CONFIG.currency)}) *`, `<input name="price" type="number" min="0" step="1" required value="${esc(p.price)}">`)}
-          ${field(`Old price (${esc(st.CONFIG.currency)})`, `<input name="oldPrice" type="number" min="0" step="1" value="${esc(p.oldPrice ?? '')}" placeholder="optional">`, 'Sale dikhane ke liye — price se zyada ho.')}
+          ${field(`Price (${esc(st.CONFIG.currency)}) *`, `<input name="price" type="number" min="0" step="0.01" required value="${esc(p.price)}">`)}
+          ${field(`Old price (${esc(st.CONFIG.currency)})`, `<input name="oldPrice" type="number" min="0" step="0.01" value="${esc(p.oldPrice ?? '')}" placeholder="optional">`, 'Sirf tab jab Amazon par bhi yehi list price ho. Price filter ke liye price zaroor bharein.')}
           <div class="off-prev" id="off-prev"></div>
         </section>
-        <section class="card"><h2>Buy button</h2>
-          ${field('Buy link (partner/brand URL)', `<input name="buyUrl" value="${esc(p.buyUrl || '')}" placeholder="https://brand.com/product?ref=...">`, 'Khali ho to “Order on WhatsApp” button aayega.')}
+        <section class="card"><h2>Amazon button</h2>
+          ${field('Amazon affiliate link', `<input name="buyUrl" value="${esc(p.buyUrl || '')}" placeholder="https://amzn.to/xxxxxxx">`, 'amzn.to ya amazon.com link (tag ke saath). Button par “View on Amazon” aayega aur link nofollow/sponsored hoga.')}
         </section>
         <section class="card"><h2>Display</h2>
           ${field('Badge', `<select name="badge"><option value="">None</option>${st.badgesList.map((b) => `<option ${p.badge === b ? 'selected' : ''}>${esc(b)}</option>`).join('')}</select>`)}
@@ -425,12 +425,12 @@
     form.onsubmit = (e) => {
       e.preventDefault();
       const f = E, errs = [];
-      const title = f.title.value.trim(), price = Math.round(+f.price.value), oldPrice = f.oldPrice.value ? Math.round(+f.oldPrice.value) : null;
+      const title = f.title.value.trim(), price = Math.round(+f.price.value * 100) / 100, oldPrice = f.oldPrice.value ? Math.round(+f.oldPrice.value * 100) / 100 : null;
       if (!title) errs.push('Product name likhein');
       if (!(price > 0)) errs.push('Price likhein');
       if (!f.category.value) errs.push('Category chunein');
       if (!photos.length) errs.push('Kam az kam ek photo lagayein');
-      if (f.buyUrl.value && !/^https?:\/\//.test(f.buyUrl.value.trim())) errs.push('Buy link https:// se shuru hona chahiye');
+      if (f.buyUrl.value && !/^https:\/\/(www\.)?(amzn\.to|amazon\.com|a\.co)\//i.test(f.buyUrl.value.trim())) errs.push('Amazon link https://amzn.to/... ya https://www.amazon.com/... hona chahiye');
       if (errs.length) { toast(errs.join(' · '), true); return; }
       const out = {
         id: existing ? existing.id : nextId(),
@@ -499,10 +499,12 @@
     const f = (k, label, hint = '', type = 'text') => field(label, `<input type="${type}" value="${esc(C[k])}" data-cfg="${k}">`, hint);
     const imgF = (k, label) => field(label, `<div class="img-in">${thumb(st.siteImages[k], 'th')}<input value="${esc(st.siteImages[k])}" data-si="${k}"></div>`);
     v.innerHTML = `<div class="set-grid">
-      <section class="card"><h2>Store</h2>${f('storeName', 'Store name')}${f('tagline', 'Tagline')}${f('currency', 'Currency', 'Jaise: Rs.')}${f('freeDeliveryOver', 'Free delivery above', 'Is amount se upar delivery free dikhegi', 'number')}${f('perPage', 'Products per page', '', 'number')}</section>
-      <section class="card"><h2>Contact</h2>${f('whatsapp', 'WhatsApp number', 'Country code ke saath, + ke bagair. Jaise: 923001234567')}${f('phone', 'Phone (display)')}${f('email', 'Email')}${f('city', 'City / location')}</section>
+      <section class="card"><h2>Store</h2>${f('storeName', 'Store name')}${f('tagline', 'Tagline')}${f('perPage', 'Products per page', '', 'number')}</section>
+      <section class="card"><h2>Amazon</h2>${f('amazonTag', 'Amazon Associates tag', 'Jaise: zimostore-20 (sirf un products par lagta hai jin ka apna link nahi)')}
+        ${field('Prices', `<label class="chk"><input type="checkbox" data-cfgbool="showPrices" ${C.showPrices ? 'checked' : ''}> Website par $ prices dikhayein</label>`, 'Off (recommended): price ki jagah “Check price on Amazon”. On karein to prices hamesha Amazon ke mutabiq update rakhein.')}</section>
+      <section class="card"><h2>Contact</h2>${f('email', 'Email')}${f('location', 'Location line', 'Jaise: Serving readers across the United States')}</section>
       <section class="card"><h2>Social links</h2>${['instagram', 'facebook', 'tiktok', 'youtube'].map((k) => field(k[0].toUpperCase() + k.slice(1), `<input value="${esc(C.social[k])}" data-soc="${k}" placeholder="https://...">`)).join('')}</section>
-      <section class="card"><h2>Disclosure</h2>${field('Footer note', `<textarea rows="4" data-cfg="disclosure">${esc(C.disclosure)}</textarea>`)}</section>
+      <section class="card"><h2>Disclosure</h2>${field('Affiliate disclosure (har page par)', `<textarea rows="4" data-cfg="disclosure">${esc(C.disclosure)}</textarea>`)}</section>
       <section class="card wide"><h2>Banner & page photos</h2>
         <div class="row2">${imgF('promoFashion', 'Homepage banner 1')}${imgF('promoBeauty', 'Homepage banner 2')}${imgF('blogHero', 'Guides page')}${imgF('aboutHero', 'About page')}${imgF('contactHero', 'Contact page')}</div>
       </section>
@@ -511,6 +513,7 @@
     v.oninput = (e) => {
       const t = e.target;
       if (t.dataset.cfg) { C[t.dataset.cfg] = t.type === 'number' ? +t.value : t.value; markDirty(); }
+      if (t.dataset.cfgbool) { C[t.dataset.cfgbool] = t.checked; markDirty(); }
       if (t.dataset.soc) { C.social[t.dataset.soc] = t.value || '#'; markDirty(); }
       if (t.dataset.si) { st.siteImages[t.dataset.si] = t.value; markDirty(); const im = t.parentNode.querySelector('img'); if (im) im.src = imgSrc(t.value); }
     };

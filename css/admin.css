@@ -239,3 +239,5 @@ code { background: var(--sand); padding: 1px 6px; border-radius: 6px; font-size:
   .card { padding: 18px; }
   .bar { grid-template-columns: 80px 1fr 24px; }
 }
+.chk { display: flex; align-items: center; gap: 10px; font-weight: 600; cursor: pointer; }
+.chk input { width: 18px; height: 18px; accent-color: var(--brand); }

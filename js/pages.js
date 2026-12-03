@@ -6,7 +6,7 @@ const countIn = (key, val) => products.filter((p) => p[key] === val).length;
 
 /* ================= HOME ================= */
 function pageHome() {
-  const deals = products.filter((p) => offPct(p) > 0).sort((a, b) => offPct(b) - offPct(a));
+  const picks = products.filter((p) => p.badge).sort((a, b) => b.rating - a.rating || b.reviews - a.reviews).slice(0, 12);
   const best = products.filter((p) => p.badge === 'Best Seller');
   const heroP = [byId(13), byId(33)];
   const brands = [...new Set(products.map((p) => p.brand))];
@@ -19,8 +19,8 @@ function pageHome() {
       <div class="hero-copy">
         <span class="eyebrow">New season · ${departments.length} departments</span>
         <h1>Everything you love,<br><i>beautifully</i> curated.</h1>
-        <p>Home decor, fashion, kitchen, baby and beauty from brands you trust. Hand-picked quality, fair prices and fast delivery across Pakistan.</p>
-        <div class="hero-cta"><a class="btn btn-primary btn-lg" href="#/shop">Start Shopping ${icon('chev', 16)}</a><a class="btn btn-ghost btn-lg" href="#/shop?sort=discount">View Deals</a></div>
+        <p>Home decor, fashion, kitchen, baby and beauty finds we've researched and love. Browse our picks, then buy with confidence on Amazon.</p>
+        <div class="hero-cta"><a class="btn btn-primary btn-lg" href="#/shop">Browse Our Picks ${icon('chev', 16)}</a><a class="btn btn-ghost btn-lg" href="#/blog">Read the Guides</a></div>
         <div class="hero-chips">${departments.map((d) => `<a href="#/shop?dept=${d.id}">${icon(deptIcon[d.id], 16)}${esc(d.name)}</a>`).join('')}</div>
       </div>
       <div class="hero-mosaic">
@@ -28,15 +28,15 @@ function pageHome() {
         <a class="m m2" href="#/shop?dept=home-decor">${img(deptById('home-decor').image, 'Home decor', { eager: true })}<span>Home Decor</span></a>
         <a class="m m3" href="#/shop?dept=beauty">${img(deptById('beauty').image, 'Beauty', { eager: true })}<span>Beauty</span></a>
         <a class="float f1" href="#/product/${heroP[0].slug}"><span class="t">${img(heroP[0].image, '')}</span><span><b>${esc(heroP[0].title)}</b>${priceHTML(heroP[0])}</span></a>
-        <div class="float f2"><span class="ring">${icon('truck', 18)}</span><span><b>Cash on delivery</b><small>Fast delivery all over Pakistan</small></span></div>
+        <div class="float f2"><span class="ring">${icon('star', 18)}</span><span><b>Top-rated picks</b><small>Researched by our editors</small></span></div>
       </div>
     </div></section>
 
     <section class="section-sm"><div class="wrap trust">
-      <div><span class="ic-wrap">${icon('truck', 22)}</span><span><b>Free delivery</b><span>On orders over ${money(CONFIG.freeDeliveryOver)}</span></span></div>
-      <div><span class="ic-wrap">${icon('shield', 22)}</span><span><b>Cash on delivery</b><span>Pay when it arrives</span></span></div>
-      <div><span class="ic-wrap">${icon('refresh', 22)}</span><span><b>Easy exchange</b><span>7-day hassle-free exchange</span></span></div>
-      <div><span class="ic-wrap">${icon('sparkle', 22)}</span><span><b>Trusted brands</b><span>Quality-checked products</span></span></div>
+      <div><span class="ic-wrap">${icon('sparkle', 22)}</span><span><b>Hand-picked</b><span>Only products we'd buy ourselves</span></span></div>
+      <div><span class="ic-wrap">${icon('star', 22)}</span><span><b>Top rated</b><span>Loved by thousands of shoppers</span></span></div>
+      <div><span class="ic-wrap">${icon('book', 22)}</span><span><b>Honest guides</b><span>Clear tips, no fluff</span></span></div>
+      <div><span class="ic-wrap">${icon('shield', 22)}</span><span><b>Buy on Amazon</b><span>Secure purchase on amazon.com</span></span></div>
     </div></section>
 
     <section class="section"><div class="wrap">
@@ -46,11 +46,10 @@ function pageHome() {
 
     <section class="section" style="padding-top:0"><div class="wrap">
       <div class="deal-bar">
-        <div><span class="eyebrow" style="color:#F3B08F">Flash deals</span><h2>Today's best offers</h2></div>
-        <div class="countdown" id="countdown" aria-label="Deal ends in"><span><b data-t="h">00</b>Hours</span><span><b data-t="m">00</b>Mins</span><span><b data-t="s">00</b>Secs</span></div>
+        <div><span class="eyebrow" style="color:#F3B08F">Editor's picks</span><h2>This week's favorite finds</h2></div>
         ${railNav('r-deals')}
       </div>
-      ${rail('r-deals', deals)}
+      ${rail('r-deals', picks)}
     </div></section>
 
     <section class="section" style="padding-top:12px"><div class="wrap">
@@ -61,7 +60,7 @@ function pageHome() {
     </div></section>
 
     <section class="section"><div class="wrap promo-grid">
-      <a class="promo reveal" href="#/shop?dept=fashion">${img(siteImages.promoFashion, 'New fashion')}<span class="txt"><span class="eyebrow" style="color:#F3B08F">New arrivals</span><h2>The new season edit</h2><p>Fresh styles for him & her — up to 25% off.</p><span class="btn btn-primary">Shop Fashion</span></span></a>
+      <a class="promo reveal" href="#/shop?dept=fashion">${img(siteImages.promoFashion, 'New fashion')}<span class="txt"><span class="eyebrow" style="color:#F3B08F">New arrivals</span><h2>The new season edit</h2><p>Fresh styles for him & her, picked by our editors.</p><span class="btn btn-primary">Shop Fashion</span></span></a>
       <a class="promo reveal" href="#/shop?dept=beauty">${img(siteImages.promoBeauty, 'Beauty')}<span class="txt"><span class="eyebrow" style="color:#F3B08F">Glow up</span><h2>Beauty essentials</h2><p>Skincare, makeup & fragrance you'll love.</p><span class="btn btn-light">Shop Beauty</span></span></a>
     </div></section>
 
@@ -71,11 +70,11 @@ function pageHome() {
     </div></section>
 
     <section class="section"><div class="wrap">
-      <div class="sec-head"><div><span class="eyebrow">Most loved</span><h2>Best sellers</h2><p>The products our customers order again and again.</p></div>${railNav('r-best')}</div>
+      <div class="sec-head"><div><span class="eyebrow">Most loved</span><h2>Best sellers</h2><p>The products our readers click on again and again.</p></div>${railNav('r-best')}</div>
       ${rail('r-best', best)}
     </div></section>
 
-    <section class="section-sm"><div class="wrap"><div class="brands"><span>Brands we work with</span>${brands.map((b) => `<a href="#/shop?brand=${encodeURIComponent(b)}">${esc(b)}</a>`).join('')}</div></div></section>
+    <section class="section-sm"><div class="wrap"><div class="brands"><span>Brands we feature</span>${brands.map((b) => `<a href="#/shop?brand=${encodeURIComponent(b)}">${esc(b)}</a>`).join('')}</div></div></section>
 
     <section class="section"><div class="wrap">
       <div class="sec-head"><div><span class="eyebrow">Journal</span><h2>Guides & inspiration</h2></div><a class="link" href="#/blog">All guides ${icon('chev', 16)}</a></div>
@@ -83,21 +82,7 @@ function pageHome() {
     </div></section>
 
     <section class="section" style="padding-top:12px"><div class="wrap">${newsletter()}</div></section>`,
-    after() { return startCountdown(); },
   };
-}
-
-function startCountdown() {
-  const el = $('#countdown'); if (!el) return;
-  const tick = () => {
-    const now = new Date(), end = new Date(now); end.setHours(24, 0, 0, 0);
-    let s = Math.max(0, Math.floor((end - now) / 1000));
-    const h = Math.floor(s / 3600); s -= h * 3600; const m = Math.floor(s / 60); s -= m * 60;
-    const set = (k, v) => { const b = el.querySelector(`[data-t="${k}"]`); if (b) b.textContent = String(v).padStart(2, '0'); };
-    set('h', h); set('m', m); set('s', s);
-  };
-  tick(); const t = setInterval(tick, 1000);
-  return () => clearInterval(t);
 }
 
 function postCard(p) {
@@ -105,7 +90,7 @@ function postCard(p) {
     <div class="body"><div class="info">${esc(p.date)} · ${esc(p.read)} read</div><h3>${esc(p.title)}</h3><p>${esc(p.excerpt)}</p><span class="link">Read more ${icon('chev', 16)}</span></div></a>`;
 }
 function newsletter() {
-  return `<div class="news"><div><span class="eyebrow" style="color:#fff">Newsletter</span><h2>Get 10% off your first order</h2><p>Be the first to know about new arrivals, deals and exclusive offers.</p></div>
+  return `<div class="news"><div><span class="eyebrow" style="color:#fff">Newsletter</span><h2>Get our best finds in your inbox</h2><p>New product picks, gift ideas and buying guides, once a week.</p></div>
     <div><form data-form="news"><input type="email" required placeholder="Enter your email address" aria-label="Email"><button class="btn btn-dark" type="submit">Subscribe</button></form><small>No spam. Unsubscribe anytime.</small></div></div>`;
 }
 
@@ -166,7 +151,7 @@ function pageShop(_, q) {
   const dept = deptById(f.dept);
   const oneCat = f.cat.length === 1 ? catById(f.cat[0]) : null;
   const label = f.q || (oneCat ? oneCat.name : dept ? dept.name : f.brand.length === 1 ? f.brand[0] : 'all products');
-  const heading = f.q ? `Results for “${esc(f.q)}”` : oneCat ? oneCat.name : dept ? dept.name : f.sort === 'discount' ? "Today's Deals" : f.brand.length === 1 ? f.brand[0] : 'All Products';
+  const heading = f.q ? `Results for “${esc(f.q)}”` : oneCat ? oneCat.name : dept ? dept.name : f.sort === 'best' ? 'Top Picks' : f.brand.length === 1 ? f.brand[0] : 'All Products';
 
   const chips = [];
   if (f.q) chips.push(['q', f.q, `“${f.q}”`]);
@@ -200,21 +185,22 @@ function pageShop(_, q) {
     title: `${heading} — ${CONFIG.storeName}`,
     html: `<div class="wrap">
       ${crumbs([['Shop', dept || f.q || oneCat ? '#/shop' : null], ...(dept ? [[dept.name, oneCat ? '#/shop?dept=' + dept.id : null]] : []), ...(oneCat ? [[oneCat.name]] : []), ...(f.q ? [['Search']] : [])])}
-      ${banner || `<div class="page-title"><div><h1 style="font-size:clamp(26px,3.4vw,40px)">${heading}</h1><p>Quality products from trusted brands, delivered to your door.</p></div></div>`}
+      ${banner || `<div class="page-title"><div><h1 style="font-size:clamp(26px,3.4vw,40px)">${heading}</h1><p>Hand-picked products from trusted brands, available on Amazon.</p></div></div>`}
       <div class="shop">
         <aside class="filters" aria-label="Filters">${filtersHTML(f)}</aside>
         <div>
+          ${disclosureNote('shop-note')}
           <div class="results-bar">
             <div class="count">${all.length ? `<b>${from}–${to}</b> of <b>${all.length}</b> results for <q>${esc(label)}</q>` : `No results for <q>${esc(label)}</q>`}</div>
             <div class="rb-right">
               <button class="btn btn-ghost btn-sm filter-btn" data-action="open-filters">${icon('filter', 16)} Filters${chips.length ? ` (${chips.length})` : ''}</button>
               <div class="sel"><label class="sr" for="sort">Sort by</label><select id="sort" data-action-change="sort">
-                ${[['featured', 'Sort: Featured'], ['best', 'Best Sellers'], ['price-asc', 'Price: Low to High'], ['price-desc', 'Price: High to Low'], ['rating', 'Top Rated'], ['discount', 'Biggest Discount'], ['new', 'Newest']].map(([v, t]) => `<option value="${v}" ${f.sort === v ? 'selected' : ''}>${t}</option>`).join('')}
+                ${[['featured', 'Sort: Featured'], ['best', 'Best Sellers'], ['price-asc', 'Price: Low to High'], ['price-desc', 'Price: High to Low'], ['rating', 'Top Rated'],  ['new', 'Newest']].map(([v, t]) => `<option value="${v}" ${f.sort === v ? 'selected' : ''}>${t}</option>`).join('')}
               </select>${icon('down', 14)}</div>
             </div>
           </div>
           ${chips.length ? `<div class="chips">${chips.map(([k, v, t]) => `<span class="chip">${esc(t)}<button data-action="remove-filter" data-key="${k}" data-val="${esc(v)}" aria-label="Remove ${esc(t)}">${icon('x', 12)}</button></span>`).join('')}<button class="chip-clear" data-action="clear-filters">Clear all</button></div>` : ''}
-          ${items.length ? `<div class="grid">${cards.join('')}</div>${pager()}` : `<div class="empty"><div class="ic-wrap">${icon('search', 30)}</div><h3>No products found</h3><p>Try removing a filter or searching for something like “dress”, “lamp” or “serum”.</p><button class="btn btn-dark" data-action="clear-filters">Clear filters</button></div>`}
+          ${items.length ? `<div class="grid">${cards.join('')}</div>${pager()}` : `<div class="empty"><div class="ic-wrap">${icon('search', 30)}</div><h3>No products found</h3><p>Try removing a filter or searching for something like “dress,” “lamp” or “serum.”</p><button class="btn btn-dark" data-action="clear-filters">Clear filters</button></div>`}
         </div>
       </div>
       ${recent.length ? `<section class="section" style="padding-bottom:0"><div class="sec-head"><div><span class="eyebrow">Your history</span><h2>Recently viewed</h2></div>${railNav('r-recent')}</div>${rail('r-recent', recent)}</section>` : ''}
@@ -249,30 +235,32 @@ function pageProduct([slug]) {
         <div class="pd-info">
           <a class="cat" href="#/shop?brand=${encodeURIComponent(p.brand)}">${esc(p.brand)}</a>
           <h1>${esc(p.title)}</h1>
-          <div class="pd-row">${stars(p.rating, 16)}<b>${p.rating.toFixed(1)}</b><span>(${p.reviews} reviews)</span><span class="sep"></span><span class="instock">${icon('check', 14)} In stock</span></div>
+          <div class="pd-row">${stars(p.rating, 16)}<b>${p.rating.toFixed(1)}</b><span>(${p.reviews} reviews)</span><span class="sep"></span><span class="instock">${icon('check', 14)} Sold on Amazon</span></div>
           ${priceHTML(p, true)}
-          ${off ? `<p class="save">You save ${money(p.oldPrice - p.price)} (${off}%)</p>` : ''}
+          ${off && showPrices() ? `<p class="save">You save ${money(p.oldPrice - p.price)} (${off}%)</p>` : ''}
           <p class="pd-desc">${esc(p.description)}</p>
           <ul class="hl">${p.highlights.map((h) => `<li><span class="ck">${icon('check', 14)}</span><span>${esc(h)}</span></li>`).join('')}</ul>
           <div class="buy-box" id="buy-box">
             <div class="btns">${buyBtn(p, { cls: 'btn btn-primary' })}
               <button class="btn btn-ghost sq ${Wish.has(p.id) ? 'on' : ''}" data-action="wish" data-id="${p.id}" aria-label="Save to wishlist">${icon('heart', 20)}</button></div>
-            <ul class="perks"><li>${icon('truck', 18)}<span><b>Free delivery</b> on orders over ${money(CONFIG.freeDeliveryOver)}</span></li><li>${icon('shield', 18)}<span><b>Cash on delivery</b> available nationwide</span></li><li>${icon('refresh', 18)}<span><b>7-day exchange</b> on unused items</span></li></ul>
+            ${disclosureNote()}
+            ${showPrices() ? `<p class="amz-note muted">Price and availability are accurate as of ${today()} and are subject to change. The price and availability shown on Amazon at the time of purchase will apply.</p>` : ''}
+            <ul class="perks"><li>${icon('shield', 18)}<span><b>Secure purchase</b> on amazon.com</span></li><li>${icon('star', 18)}<span><b>${p.rating.toFixed(1)} / 5 rating</b> from our research</span></li></ul>
           </div>
           <div class="share-row">Share: <button data-action="share">${icon('share', 16)} Copy link</button></div>
         </div>
       </div>
 
       <div class="tabs" id="tabs">
-        <div class="tabs-head"><button class="on" data-action="tab" data-t="0">Description</button><button data-action="tab" data-t="1">Specifications</button><button data-action="tab" data-t="2">Delivery & Returns</button></div>
+        <div class="tabs-head"><button class="on" data-action="tab" data-t="0">Description</button><button data-action="tab" data-t="1">Specifications</button><button data-action="tab" data-t="2">Why we picked it</button></div>
         <div class="tab on"><div class="prose"><p>${esc(p.description)}</p><ul>${p.highlights.map((h) => `<li>${esc(h)}</li>`).join('')}</ul></div></div>
         <div class="tab"><table class="specs"><tbody><tr><th>Brand</th><td>${esc(p.brand)}</td></tr>${Object.entries(p.specs).map(([k, v]) => `<tr><th>${esc(k)}</th><td>${esc(v)}</td></tr>`).join('')}<tr><th>Category</th><td>${esc(dept.name)} › ${esc(cat.name)}</td></tr></tbody></table></div>
-        <div class="tab"><div class="prose"><p>Orders are delivered within 2–5 working days across Pakistan. Delivery is free on orders over ${money(CONFIG.freeDeliveryOver)}.</p><p>Cash on delivery is available. Unused items in original packaging can be exchanged within 7 days of delivery. Contact us on WhatsApp for any help with your order.</p></div></div>
+        <div class="tab"><div class="prose"><p>We picked the ${esc(p.title)} because it stands out in its category for quality, design and value. Highlights:</p><ul>${p.highlights.map((h) => `<li>${esc(h)}</li>`).join('')}</ul><p>Purchases are made on Amazon. ${esc(CONFIG.disclosure)}</p></div></div>
       </div>
 
       ${related.length ? `<section class="section" style="padding-bottom:0"><div class="sec-head"><div><span class="eyebrow">More from ${esc(dept.name)}</span><h2>You may also like</h2></div>${railNav('r-rel')}</div>${rail('r-rel', related)}</section>` : ''}
     </div>
-    <div class="sticky-buy" id="sticky-buy"><span class="t">${img(p.image, '')}</span><span class="nm"><b>${esc(p.title)}</b>${priceHTML(p)}</span>${buyBtn(p, { cls: 'btn btn-primary', label: 'Buy Now' })}</div>`,
+    <div class="sticky-buy" id="sticky-buy"><span class="t">${img(p.image, '')}</span><span class="nm"><b>${esc(p.title)}</b>${priceHTML(p)}</span>${buyBtn(p, { cls: 'btn btn-primary', label: 'View on Amazon' })}</div>`,
     after() {
       const buy = $('#buy-box'), bar = $('#sticky-buy');
       if (!buy || !bar || !('IntersectionObserver' in window)) return;
@@ -302,7 +290,7 @@ function pageBlog() {
   return {
     title: `Guides — ${CONFIG.storeName}`,
     html: `<div class="wrap">
-      <div class="page-hero">${img(siteImages.blogHero, '')}<div class="txt"><span class="eyebrow" style="color:#F3B08F">The ZimoStore Journal</span><h1>Guides, ideas & inspiration</h1><p>Style tips and shopping guides for home, fashion, kitchen, baby and beauty.</p></div></div>
+      <div class="page-hero">${img(siteImages.blogHero, '')}<div class="txt"><span class="eyebrow" style="color:#F3B08F">The ZimoStore Journal</span><h1>Guides, ideas & inspiration</h1><p>Style tips and honest buying guides for home, fashion, kitchen, baby and beauty.</p></div></div>
       <section class="section"><div class="post-grid">${posts.map(postCard).join('')}</div></section>
       ${newsletter()}
     </div>`,
@@ -317,12 +305,12 @@ function pagePost([slug]) {
     title: `${post.title} — ${CONFIG.storeName}`,
     html: `<div class="wrap">${crumbs([['Guides', '#/blog'], [post.tag]])}
       <div style="max-width:860px;margin-top:20px"><span class="eyebrow">${esc(post.tag)}</span><h1 style="font-size:clamp(28px,4vw,48px)">${esc(post.title)}</h1>
-      <div class="article-meta"><span>By ZimoStore Editors</span><span>·</span><span>${esc(post.date)}</span><span>·</span><span>${esc(post.read)} read</span></div></div>
+      ${disclosureNote('post-note')}<div class="article-meta"><span>By ZimoStore Editors</span><span>·</span><span>${esc(post.date)}</span><span>·</span><span>${esc(post.read)} read</span></div></div>
       <div class="article-hero">${img(post.image, post.title, { eager: true })}</div>
       <div class="article-layout">
         <article class="prose"><p style="font-size:18px;color:var(--ink)">${esc(post.excerpt)}</p>${body}
-          <h2>Shop this guide</h2><div class="inline-picks">${picks.map(card).join('')}</div></article>
-        <aside class="aside-box"><h4>Products in this guide</h4>${picks.map((p) => `<div class="mini"><a class="t" href="#/product/${p.slug}">${img(p.image, '')}</a><div><b>${esc(p.title)}</b>${priceHTML(p)}</div></div>`).join('')}</aside>
+          <h2>Shop this guide</h2>${disclosureNote()}<div class="inline-picks">${picks.map(card).join('')}</div></article>
+        <aside class="aside-box"><h4>Products in this guide</h4>${disclosureNote()}${picks.map((p) => `<div class="mini"><a class="t" href="#/product/${p.slug}">${img(p.image, '')}</a><div><b>${esc(p.title)}</b>${priceHTML(p)}</div></div>`).join('')}</aside>
       </div>
       <section class="section" style="padding-bottom:0"><div class="sec-head"><h2>More guides</h2></div><div class="post-grid">${posts.filter((x) => x !== post).slice(0, 3).map(postCard).join('')}</div></section>
     </div>`,
@@ -335,27 +323,29 @@ function pageWishlist() {
   return {
     title: `Wishlist — ${CONFIG.storeName}`,
     html: `<div class="wrap">${crumbs([['Wishlist']])}
-      <div class="page-title"><div><h1 style="font-size:clamp(26px,3.4vw,40px)">Your wishlist</h1><p>${items.length ? `${items.length} saved ${items.length === 1 ? 'item' : 'items'} · saved on this device` : 'Save your favourite products with the heart icon.'}</p></div></div>
-      ${items.length ? `<div class="grid g4">${items.map(card).join('')}</div>` : `<div class="empty"><div class="ic-wrap">${icon('heart', 30)}</div><h3>Your wishlist is empty</h3><p>Tap the heart on any product to save it here for later.</p><a class="btn btn-primary" href="#/shop">Start shopping</a></div>`}
+      <div class="page-title"><div><h1 style="font-size:clamp(26px,3.4vw,40px)">Your wishlist</h1><p>${items.length ? `${items.length} saved ${items.length === 1 ? 'item' : 'items'} · saved on this device` : 'Save your favorite products with the heart icon.'}</p></div></div>
+      ${items.length ? `<div class="grid g4">${items.map(card).join('')}</div>` : `<div class="empty"><div class="ic-wrap">${icon('heart', 30)}</div><h3>Your wishlist is empty</h3><p>Tap the heart on any product to save it here for later.</p><a class="btn btn-primary" href="#/shop">Browse products</a></div>`}
     </div>`,
   };
 }
 
 /* ================= STATIC PAGES ================= */
+const LEGAL_UPDATED = '12/03/2026';
+
 function pageAbout() {
   return {
     title: `About — ${CONFIG.storeName}`,
     html: `<div class="wrap">
-      <div class="page-hero">${img(siteImages.aboutHero, '')}<div class="txt"><span class="eyebrow" style="color:#F3B08F">About ZimoStore</span><h1>One store for everything you love.</h1><p>We partner with trusted brands to bring you quality home, fashion, kitchen, baby and beauty products at fair prices.</p></div></div>
+      <div class="page-hero">${img(siteImages.aboutHero, '')}<div class="txt"><span class="eyebrow" style="color:#F3B08F">About ZimoStore</span><h1>Our favorite finds, all in one place.</h1><p>ZimoStore is an independent product discovery site. We research home, fashion, kitchen, baby and beauty products and share the ones we love — so you can shop smarter on Amazon.</p></div></div>
       <section class="section"><div class="values">
-        <div class="card reveal"><div class="num">${products.length}+</div><h3>Quality products</h3><p>Every product is checked for quality before we list it.</p></div>
-        <div class="card reveal"><div class="num">${new Set(products.map((p) => p.brand)).size}</div><h3>Partner brands</h3><p>We work directly with brands we trust.</p></div>
+        <div class="card reveal"><div class="num">${products.length}+</div><h3>Hand-picked products</h3><p>Every product is researched before we recommend it.</p></div>
+        <div class="card reveal"><div class="num">${new Set(products.map((p) => p.brand)).size}</div><h3>Brands featured</h3><p>From trusted names to great-value newcomers.</p></div>
         <div class="card reveal"><div class="num">${departments.length}</div><h3>Departments</h3><p>Home, fashion, kitchen, baby and beauty — all in one place.</p></div>
       </div></section>
-      <section class="section" style="padding-top:0"><div class="sec-head"><div><span class="eyebrow">How it works</span><h2>Ordering is easy</h2></div></div>
-        <div class="steps"><div class="card reveal"><h3>Choose your products</h3><p>Browse by department, category or brand and find what you love.</p></div><div class="card reveal"><h3>Order in one tap</h3><p>Tap “Buy Now” to order instantly or confirm on WhatsApp.</p></div><div class="card reveal"><h3>Get it delivered</h3><p>Fast delivery across Pakistan with cash on delivery.</p></div></div>
+      <section class="section" style="padding-top:0"><div class="sec-head"><div><span class="eyebrow">How it works</span><h2>Simple and transparent</h2></div></div>
+        <div class="steps"><div class="card reveal"><h3>Browse our picks</h3><p>Explore products by department, category or brand, or read our buying guides.</p></div><div class="card reveal"><h3>Click “View on Amazon”</h3><p>Each product links straight to its page on amazon.com — no redirects, no tricks.</p></div><div class="card reveal"><h3>Buy on Amazon</h3><p>Your purchase, payment and shipping are handled by Amazon, so you shop with Amazon's own protections.</p></div></div>
       </section>
-      <div class="card narrow prose"><h2 style="margin-top:0">Our promise</h2><p>Honest prices, genuine products and real support. If something is not right, message us and we will make it right.</p><a class="btn btn-primary" href="#/shop" style="text-decoration:none">Start shopping</a></div>
+      <div class="card narrow prose"><h2 style="margin-top:0">How we make money</h2><p>${esc(CONFIG.disclosure)} This means we may earn a small commission when you buy through our links, at no extra cost to you. It never changes which products we pick. <a href="#/disclosure">Read our full affiliate disclosure</a>.</p><a class="btn btn-primary" href="#/shop" style="text-decoration:none">Browse products</a></div>
     </div>`,
   };
 }
@@ -363,16 +353,16 @@ function pageContact() {
   return {
     title: `Contact — ${CONFIG.storeName}`,
     html: `<div class="wrap">
-      <div class="page-hero">${img(siteImages.contactHero, '')}<div class="txt"><span class="eyebrow" style="color:#F3B08F">Contact</span><h1>We're here to help</h1><p>Questions about an order, a product or a partnership? Get in touch.</p></div></div>
+      <div class="page-hero">${img(siteImages.contactHero, '')}<div class="txt"><span class="eyebrow" style="color:#F3B08F">Contact</span><h1>We'd love to hear from you</h1><p>Questions, product suggestions, a broken link or a business inquiry? Send us a message.</p></div></div>
       <section class="section"><div class="contact-grid">
-        <div class="card"><h3>Get in touch</h3><p style="color:var(--muted);margin-top:6px">We usually reply within a few hours.</p>
+        <div class="card"><h3>Get in touch</h3><p style="color:var(--muted);margin-top:6px">We usually reply within 1-2 business days.</p>
           <div class="info-list">
-            <div><span class="ic-wrap">${icon('wa', 20)}</span><span><b>WhatsApp</b><a href="https://wa.me/${CONFIG.whatsapp}" target="_blank" rel="noopener">${esc(CONFIG.phone)}</a></span></div>
             <div><span class="ic-wrap">${icon('mail', 20)}</span><span><b>Email</b><a href="mailto:${esc(CONFIG.email)}">${esc(CONFIG.email)}</a></span></div>
-            <div><span class="ic-wrap">${icon('pin', 20)}</span><span><b>Location</b><span>${esc(CONFIG.city)}</span></span></div>
-          </div></div>
+            <div><span class="ic-wrap">${icon('pin', 20)}</span><span><b>Location</b><span>${esc(CONFIG.location)}</span></span></div>
+          </div>
+          <p class="amz-note" style="margin-top:22px">${icon('info', 14)}<span>We don't sell products directly. For questions about an Amazon purchase, please contact Amazon customer service.</span></p></div>
         <form class="card" data-form="contact"><div class="two"><div class="field"><label for="c-name">Your name</label><input id="c-name" required></div><div class="field"><label for="c-email">Email</label><input id="c-email" type="email" required></div></div>
-          <div class="field"><label for="c-topic">Topic</label><select id="c-topic"><option>Order question</option><option>Product question</option><option>Brand partnership</option><option>Other</option></select></div>
+          <div class="field"><label for="c-topic">Topic</label><select id="c-topic"><option>General question</option><option>Product suggestion</option><option>Report a broken link</option><option>Business inquiry</option></select></div>
           <div class="field"><label for="c-msg">Message</label><textarea id="c-msg" required></textarea></div>
           <button class="btn btn-primary" type="submit">Send message</button></form>
       </div></section>
@@ -380,22 +370,61 @@ function pageContact() {
   };
 }
 function legalPage(title, eyebrow, html) {
-  return { title: `${title} — ${CONFIG.storeName}`, html: `<div class="wrap">${crumbs([[title]])}<div class="card narrow prose" style="margin-top:22px"><span class="eyebrow">${eyebrow}</span><h1 style="font-size:clamp(28px,4vw,42px);margin-bottom:18px">${title}</h1>${html}</div></div>` };
+  return { title: `${title} — ${CONFIG.storeName}`, html: `<div class="wrap">${crumbs([[title]])}<div class="card narrow prose" style="margin-top:22px"><span class="eyebrow">${eyebrow}</span><h1 style="font-size:clamp(28px,4vw,42px);margin-bottom:18px">${title}</h1><p class="muted">Last updated: ${LEGAL_UPDATED}</p>${html}</div></div>` };
 }
 function pageDisclosure() {
-  return legalPage('Partner Disclosure', 'Transparency', `
+  return legalPage('Affiliate Disclosure', 'Transparency', `
     <p><strong>${esc(CONFIG.disclosure)}</strong></p>
-    <p>ZimoStore works with partner brands to sell their products. For some orders, the brand pays us a small commission. This never changes the price you pay.</p>
-    <h2>Our standards</h2><ul><li>We only list products we believe are good value.</li><li>Prices shown are set together with our partner brands.</li><li>Your order, delivery and exchange are handled with the same care for every product.</li></ul>`);
+    <p>${CONFIG.storeName} is a participant in the Amazon Services LLC Associates Program, an affiliate advertising program designed to provide a means for sites to earn advertising fees by advertising and linking to Amazon.com.</p>
+    <h2>What this means for you</h2>
+    <ul><li>When you click a “View on Amazon” or “Check Price on Amazon” button, you go directly to Amazon.com.</li><li>If you buy something, we may earn a small commission. You pay the same price as anyone else.</li><li>All purchases, payments, shipping and customer service are handled by Amazon, not by ${CONFIG.storeName}.</li></ul>
+    <h2>Our editorial standards</h2>
+    <ul><li>We choose products based on our own research, product details and customer ratings.</li><li>Commissions never decide which products we feature or how we describe them.</li><li>Prices and availability change often. Please check the current price on Amazon before you buy.</li></ul>
+    <p>Amazon and the Amazon logo are trademarks of Amazon.com, Inc. or its affiliates.</p>
+    <p>Questions? Email us at <a href="mailto:${esc(CONFIG.email)}">${esc(CONFIG.email)}</a>.</p>`);
 }
 function pagePrivacy() {
   return legalPage('Privacy Policy', 'Legal', `
-    <p>Last updated: December 2026</p>
-    <h2>Information we collect</h2><p>When you place an order we collect your name, phone number and delivery address only to deliver your order.</p>
-    <h2>On this website</h2><p>Your wishlist and recently viewed products are stored only in your own browser on this device.</p>
-    <h2>Newsletter</h2><p>If you subscribe, we use your email only to send offers and updates. You can unsubscribe at any time.</p>
-    <h2>Contact</h2><p>Questions? Email us at ${esc(CONFIG.email)}.</p>`);
+    <p>This Privacy Policy explains how ${CONFIG.storeName} (“we,” “us”) collects, uses and shares information when you visit this website. We serve readers across the United States.</p>
+    <h2>Information we collect</h2>
+    <ul><li><b>Information you give us:</b> your name, email address and message when you contact us or subscribe to our newsletter.</li><li><b>Information stored on your device:</b> your wishlist, recently viewed products and cookie choice are saved in your own browser (local storage). We do not receive this data.</li><li><b>Usage information:</b> basic technical data such as browser type, pages visited and clicks on product links, which helps us improve the site.</li></ul>
+    <h2>Cookies and Amazon links</h2>
+    <p>We use cookies and similar technologies to keep the site working and to understand which products are popular. When you click a link to Amazon.com, Amazon may place cookies on your browser to track the referral for its Associates Program. Amazon's use of your information is governed by <a href="https://www.amazon.com/privacy" target="_blank" rel="nofollow noopener">Amazon's Privacy Notice</a>. You can block or delete cookies in your browser settings.</p>
+    <h2>How we use information</h2>
+    <ul><li>To reply to your messages and send newsletters you asked for.</li><li>To run, protect and improve the website.</li><li>To understand which products and guides are useful to readers.</li></ul>
+    <p>We do not sell your personal information for money. You can unsubscribe from emails at any time.</p>
+    <h2 id="ccpa">Your California privacy rights (CCPA/CPRA)</h2>
+    <p>If you are a California resident, you have the right to: know what personal information we collect and how we use it; request a copy of it; ask us to correct or delete it; opt out of the “sale” or “sharing” of your personal information; and not be treated differently for using these rights.</p>
+    <p><b>Do Not Sell or Share My Personal Information:</b> we do not sell personal information. Cookies placed by Amazon when you click affiliate links may be considered “sharing” under California law. To opt out, you can block third-party cookies in your browser or turn on Global Privacy Control (GPC), which we honor. You can also email us at <a href="mailto:${esc(CONFIG.email)}?subject=${encodeURIComponent('Do Not Sell or Share My Personal Information')}">${esc(CONFIG.email)}</a> and we will respond within 45 days.</p>
+    <h2>Children's privacy</h2>
+    <p>This website is not directed to children under 13, and we do not knowingly collect personal information from children.</p>
+    <h2>Changes to this policy</h2>
+    <p>We may update this policy from time to time. The “Last updated” date at the top shows when it was last changed.</p>
+    <h2>Contact</h2>
+    <p>Questions about privacy? Email us at <a href="mailto:${esc(CONFIG.email)}">${esc(CONFIG.email)}</a>.</p>`);
+}
+function pageTerms() {
+  return legalPage('Terms of Use', 'Legal', `
+    <p>Welcome to ${CONFIG.storeName}. By using this website, you agree to these Terms of Use. If you do not agree, please do not use the site.</p>
+    <h2>About our website</h2>
+    <p>${CONFIG.storeName} is an independent website that recommends products sold on Amazon.com. We do not sell, ship or handle any products ourselves. All purchases are made on Amazon and are subject to Amazon's own terms and policies.</p>
+    <h2>Affiliate links</h2>
+    <p>${esc(CONFIG.disclosure)} Some links on this site are affiliate links. See our <a href="#/disclosure">Affiliate Disclosure</a> for details.</p>
+    <h2>Product information and prices</h2>
+    <p>We try to keep product information accurate, but details, prices and availability can change at any time. The price and availability shown on Amazon at the time of purchase will apply. Product ratings and descriptions on this site are for general information only.</p>
+    <h2>Use of content</h2>
+    <p>The text, design and guides on this site belong to ${CONFIG.storeName} unless stated otherwise. Product names, logos and images belong to their respective owners. You may share links to our pages, but you may not copy our content for commercial use without permission.</p>
+    <h2>No warranties</h2>
+    <p>This website is provided “as is.” We make no warranties about the products we recommend. Any questions about a product, order, shipping or refund should be directed to Amazon or the seller.</p>
+    <h2>Limitation of liability</h2>
+    <p>To the fullest extent permitted by law, ${CONFIG.storeName} is not liable for any damages arising from your use of this website or from products purchased through links on it.</p>
+    <h2>Third-party websites</h2>
+    <p>Our site links to Amazon.com and other websites we do not control. We are not responsible for their content or privacy practices.</p>
+    <h2>Changes</h2>
+    <p>We may update these Terms from time to time. Continued use of the site means you accept the updated Terms.</p>
+    <h2>Contact</h2>
+    <p>Questions about these Terms? Email us at <a href="mailto:${esc(CONFIG.email)}">${esc(CONFIG.email)}</a>.</p>`);
 }
 function pageNotFound() {
-  return { title: `Page not found — ${CONFIG.storeName}`, html: `<div class="wrap nf"><div class="big">4<span>0</span>4</div><h2>This page is out of stock</h2><p>The page you are looking for has moved or no longer exists.</p><a class="btn btn-primary" href="#/">Back to home</a></div>` };
+  return { title: `Page not found — ${CONFIG.storeName}`, html: `<div class="wrap nf"><div class="big">4<span>0</span>4</div><h2>This page doesn't exist</h2><p>The page you are looking for has moved or no longer exists.</p><a class="btn btn-primary" href="#/">Back to home</a></div>` };
 }

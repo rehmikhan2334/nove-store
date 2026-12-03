@@ -3,7 +3,7 @@ const routes = [
   [/^\/$/, pageHome], [/^\/shop$/, pageShop], [/^\/search$/, pageShop], [/^\/product\/([^/]+)$/, pageProduct],
   [/^\/categories$/, pageCategories], [/^\/blog$/, pageBlog], [/^\/blog\/([^/]+)$/, pagePost],
   [/^\/wishlist$/, pageWishlist], [/^\/about$/, pageAbout], [/^\/contact$/, pageContact],
-  [/^\/disclosure$/, pageDisclosure], [/^\/privacy$/, pagePrivacy],
+  [/^\/disclosure$/, pageDisclosure], [/^\/privacy$/, pagePrivacy], [/^\/terms$/, pageTerms],
 ];
 const parseHash = () => { const [path, qs = ''] = (location.hash.slice(1) || '/').split('?'); return { path: path || '/', q: new URLSearchParams(qs) }; };
 function go(path, params) {
@@ -29,6 +29,7 @@ function render() {
   markNav(path, q); observeReveal(); updateWishCount(); closeDrawers(); fitSidebar();
   if (reopenFilters && $('#filter-drawer')) { reopenFilters = false; openDrawer('filter-drawer'); }
   const si = $('#q'); if (si && path === '/shop') si.value = q.get('q') || '';
+  if (q.get('s')) { const sec = document.getElementById(q.get('s')); if (sec) setTimeout(() => window.scrollTo({ top: sec.getBoundingClientRect().top + scrollY - 140, behavior: 'smooth' }), 60); }
 }
 
 function observeReveal() {
@@ -39,13 +40,13 @@ function observeReveal() {
 }
 function markNav(path, q) {
   const d = path === '/shop' ? q.get('dept') : path.startsWith('/product/') ? (bySlug(path.split('/')[2]) || {}).dept : null;
-  $$('.catnav [data-nav]').forEach((a) => a.classList.toggle('on', a.dataset.nav === (d || (path === '/shop' && !q.toString() ? 'all' : path === '/shop' && q.get('sort') === 'discount' ? 'deals' : ''))));
+  $$('.catnav [data-nav]').forEach((a) => a.classList.toggle('on', a.dataset.nav === (d || (path === '/shop' && !q.toString() ? 'all' : path === '/shop' && q.get('sort') === 'best' ? 'deals' : ''))));
 }
 
 /* ---------- Header / footer ---------- */
 function buildHeader() {
   $('#header').innerHTML = `
-    <div class="strip"><div class="wrap"><span>${icon('truck', 14)} <b>Free delivery</b> on orders over ${money(CONFIG.freeDeliveryOver)}</span><span class="hide-sm">${icon('shield', 14)} Cash on delivery all over Pakistan</span><span class="hide-sm">${icon('wa', 14)} Order on WhatsApp: ${esc(CONFIG.phone)}</span></div></div>
+    <div class="strip"><div class="wrap"><span>${icon('info', 14)} ${esc(CONFIG.disclosure)} <a href="#/disclosure">Learn more</a></span><span class="hide-sm">${icon('sparkle', 14)} Hand-picked finds from Amazon, updated every week</span></div></div>
     <header class="hdr"><div class="wrap">
       <div class="hdr-row">
         <button class="icon-btn menu-btn" data-action="open-menu" aria-label="Open menu">${icon('menu', 22)}</button>
@@ -54,12 +55,12 @@ function buildHeader() {
           <label class="sr" for="scat">Department</label>
           <select id="scat"><option value="">All</option>${departments.map((d) => `<option value="${d.id}">${esc(d.name)}</option>`).join('')}</select>
           <label class="sr" for="q">Search</label>
-          <input id="q" type="search" placeholder="Search for dresses, lamps, serums, toys…" aria-label="Search products">
+          <input id="q" type="search" placeholder="Search home decor, kitchen gadgets, skincare, baby gear…" aria-label="Search products">
           <button class="go" type="submit" aria-label="Search">${icon('search', 18)}</button>
           <div class="suggest" id="suggest" role="listbox"></div>
         </form>
         <div class="hdr-actions">
-          <a class="hdr-link" href="https://wa.me/${CONFIG.whatsapp}" target="_blank" rel="noopener">${icon('wa', 18)}<span>Help</span></a>
+          <a class="hdr-link" href="#/contact">${icon('mail', 18)}<span>Help</span></a>
           <a class="icon-btn" href="#/wishlist" aria-label="Wishlist">${icon('heart', 22)}<span class="count" data-wish-count></span></a>
         </div>
       </div></div>
@@ -70,18 +71,28 @@ function buildHeader() {
             <div class="mega-links"><h4>${esc(d.name)}</h4>${categories.filter((c) => c.dept === d.id).map((c) => `<a href="#/shop?dept=${d.id}&cat=${c.id}">${esc(c.name)}</a>`).join('')}<a class="link" href="#/shop?dept=${d.id}">Shop all ${esc(d.name)} ${icon('chev', 14)}</a></div>
             <a class="mega-img" href="#/shop?dept=${d.id}">${img(d.image, d.name)}<span><b>${esc(d.name)}</b>${esc(d.blurb)}</span></a>
           </div></div></li>`).join('')}
-        <li><a class="hot" data-nav="deals" href="#/shop?sort=discount">${icon('tag', 15)} Deals</a></li>
+        <li><a class="hot" data-nav="deals" href="#/shop?sort=best">${icon('star', 15)} Top Picks</a></li>
         <li><a href="#/blog">Guides</a></li>
       </ul></div></nav>
     </header>
     <div class="drawer-bg" id="menu-bg" data-action="close-drawers"></div>
     <aside class="drawer" id="menu" aria-label="Menu"><div class="drawer-head"><a class="logo" href="#/"><span class="logo-mark"><span>Z</span></span><span>Zimo<em>Store</em></span></a><button class="icon-btn" data-action="close-drawers" aria-label="Close menu">${icon('x')}</button></div>
       <div class="drawer-body m-nav">
-        <a href="#/">Home ${icon('chev', 16)}</a><a href="#/shop">All products ${icon('chev', 16)}</a><a href="#/shop?sort=discount">Deals ${icon('chev', 16)}</a>
+        <a href="#/">Home ${icon('chev', 16)}</a><a href="#/shop">All products ${icon('chev', 16)}</a><a href="#/shop?sort=best">Top picks ${icon('chev', 16)}</a>
         ${departments.map((d) => `<details><summary>${icon(deptIcon[d.id], 18)} ${esc(d.name)} ${icon('down', 16)}</summary>${categories.filter((c) => c.dept === d.id).map((c) => `<a class="sub" href="#/shop?dept=${d.id}&cat=${c.id}">${esc(c.name)}</a>`).join('')}<a class="sub strong" href="#/shop?dept=${d.id}">Shop all ${esc(d.name)}</a></details>`).join('')}
-        <h4>More</h4><a href="#/blog">Guides ${icon('chev', 16)}</a><a href="#/wishlist">Wishlist ${icon('chev', 16)}</a><a href="#/about">About us ${icon('chev', 16)}</a><a href="#/contact">Contact ${icon('chev', 16)}</a>
+        <h4>More</h4><a href="#/blog">Guides ${icon('chev', 16)}</a><a href="#/wishlist">Wishlist ${icon('chev', 16)}</a><a href="#/about">About us ${icon('chev', 16)}</a><a href="#/contact">Contact ${icon('chev', 16)}</a><a href="#/disclosure">Affiliate disclosure ${icon('chev', 16)}</a>
       </div>
-      <div class="drawer-foot"><a class="btn btn-primary is-wa" href="https://wa.me/${CONFIG.whatsapp}" target="_blank" rel="noopener">${icon('wa', 18)} Chat on WhatsApp</a></div></aside>`;
+      <div class="drawer-foot"><a class="btn btn-primary" href="mailto:${esc(CONFIG.email)}">${icon('mail', 18)} Email us</a></div></aside>`;
+}
+
+/* ---------- Cookie / privacy notice (US & California) ---------- */
+function cookieBanner() {
+  if (Save.get('cookie_ok', false)) return '';
+  return `<div class="cookie" id="cookie" role="dialog" aria-live="polite" aria-label="Cookie notice">
+    <span class="ic-wrap">${icon('cookie', 22)}</span>
+    <p>We use cookies and similar technologies to run this site and to measure clicks to Amazon. When you click a product link, Amazon may set its own cookies. California residents can learn about their rights in our <a href="#/privacy?s=ccpa">Privacy Policy</a>.</p>
+    <div class="cookie-btns"><a class="btn btn-ghost btn-sm" href="#/privacy">Learn more</a><button class="btn btn-dark btn-sm" data-action="cookie-ok">Got it</button></div>
+  </div>`;
 }
 
 function buildFooter() {
@@ -89,16 +100,17 @@ function buildFooter() {
   $('#footer').innerHTML = `<footer class="ftr"><div class="wrap">
     <div class="ftr-top">
       <div><a class="logo" href="#/"><span class="logo-mark"><span>Z</span></span><span>Zimo<em>Store</em></span></a>
-        <p>${esc(CONFIG.tagline)}. Quality products from trusted brands, delivered across Pakistan.</p>
+        <p>${esc(CONFIG.tagline)}. We research the products, Amazon handles the rest.</p>
+        <div class="ftr-contact"><span>${icon('mail', 16)}<a href="mailto:${esc(CONFIG.email)}">${esc(CONFIG.email)}</a></span><span>${icon('pin', 16)}${esc(CONFIG.location)}</span></div>
         <div class="socials"><a href="${s.instagram}" aria-label="Instagram">${icon('insta', 18)}</a><a href="${s.facebook}" aria-label="Facebook">${icon('fb', 18)}</a><a href="${s.tiktok}" aria-label="TikTok">${icon('tiktok', 18)}</a><a href="${s.youtube}" aria-label="YouTube">${icon('yt', 18)}</a></div></div>
-      <div><h4>Shop</h4><ul>${departments.map((d) => `<li><a href="#/shop?dept=${d.id}">${esc(d.name)}</a></li>`).join('')}<li><a href="#/shop?sort=discount">Deals</a></li></ul></div>
-      <div><h4>Help</h4><ul><li><a href="#/contact">Contact us</a></li><li><a href="https://wa.me/${CONFIG.whatsapp}" target="_blank" rel="noopener">WhatsApp support</a></li><li><a href="#/wishlist">Wishlist</a></li><li><a href="#/categories">All categories</a></li></ul></div>
-      <div><h4>Company</h4><ul><li><a href="#/about">About us</a></li><li><a href="#/blog">Guides</a></li><li><a href="#/disclosure">Partner disclosure</a></li><li><a href="#/privacy">Privacy policy</a></li><li><a href="admin.html">Admin login</a></li></ul></div>
+      <div><h4>Shop</h4><ul>${departments.map((d) => `<li><a href="#/shop?dept=${d.id}">${esc(d.name)}</a></li>`).join('')}<li><a href="#/shop?sort=best">Top picks</a></li></ul></div>
+      <div><h4>Help</h4><ul><li><a href="#/contact">Contact us</a></li><li><a href="mailto:${esc(CONFIG.email)}">Email support</a></li><li><a href="#/wishlist">Wishlist</a></li><li><a href="#/categories">All categories</a></li></ul></div>
+      <div><h4>Company</h4><ul><li><a href="#/about">About us</a></li><li><a href="#/blog">Guides</a></li><li><a href="#/disclosure">Affiliate disclosure</a></li><li><a href="#/privacy">Privacy policy</a></li><li><a href="#/terms">Terms of use</a></li><li><a href="#/privacy?s=ccpa">Do Not Sell or Share My Personal Information</a></li><li><a href="admin.html">Admin login</a></li></ul></div>
     </div>
     <div class="disclose">${icon('info', 18)}<span>${esc(CONFIG.disclosure)}</span></div>
-    <div class="ftr-bottom"><span>© ${new Date().getFullYear()} ${CONFIG.storeName}. All rights reserved.</span><span class="pay"><span>Cash on Delivery</span><span>Bank Transfer</span><span>JazzCash</span><span>Easypaisa</span></span></div>
+    <div class="ftr-bottom"><span>© ${new Date().getFullYear()} ${CONFIG.storeName}. All rights reserved.</span><span class="ftr-legal">Amazon and the Amazon logo are trademarks of Amazon.com, Inc. or its affiliates.</span></div>
   </div></footer>
-  <a class="wa-float" href="https://wa.me/${CONFIG.whatsapp}" target="_blank" rel="noopener" aria-label="Chat on WhatsApp">${icon('wa', 26)}</a>
+  ${cookieBanner()}
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <button class="totop" id="totop" data-action="top" aria-label="Back to top">${icon('chev', 20)}</button>`;
 }
@@ -164,6 +176,7 @@ const Actions = {
     else toast('Copy the link from the address bar');
   },
   top() { window.scrollTo({ top: 0, behavior: 'smooth' }); },
+  'cookie-ok'() { Save.set('cookie_ok', true); const c = $('#cookie'); if (c) c.remove(); },
 };
 
 document.addEventListener('click', (e) => {
@@ -183,7 +196,7 @@ document.addEventListener('submit', (e) => {
   e.preventDefault();
   const t = form.dataset.form;
   if (t === 'search') { const q = $('#q').value.trim(); const dept = $('#scat').value; $('#suggest').classList.remove('open'); $('#q').blur(); go('/shop', { q, dept }); }
-  if (t === 'news') { form.reset(); toast('Thanks! Check your inbox for 10% off.'); }
+  if (t === 'news') { form.reset(); toast('Thanks for subscribing!'); }
   if (t === 'contact') {
     const body = `Name: ${$('#c-name').value}\nEmail: ${$('#c-email').value}\nTopic: ${$('#c-topic').value}\n\n${$('#c-msg').value}`;
     location.href = `mailto:${CONFIG.email}?subject=${encodeURIComponent('ZimoStore: ' + $('#c-topic').value)}&body=${encodeURIComponent(body)}`;
@@ -201,7 +214,7 @@ function bindSuggest() {
     let res = searchProducts(v); const dept = $('#scat').value;
     if (dept) res = res.filter((p) => p.dept === dept);
     box.innerHTML = res.length
-      ? res.slice(0, 5).map((p) => `<a href="#/product/${p.slug}"><span class="thumb">${img(p.image, '')}</span><span class="s-txt">${esc(p.title)}<small>${esc(deptById(p.dept).name)} · ${money(p.price)}</small></span></a>`).join('') + `<a class="all" href="#/shop?q=${encodeURIComponent(v)}${dept ? '&dept=' + dept : ''}">See all ${res.length} results</a>`
+      ? res.slice(0, 5).map((p) => `<a href="#/product/${p.slug}"><span class="thumb">${img(p.image, '')}</span><span class="s-txt">${esc(p.title)}<small>${esc(deptById(p.dept).name)}${showPrices() ? ' · ' + money(p.price) : ''}</small></span></a>`).join('') + `<a class="all" href="#/shop?q=${encodeURIComponent(v)}${dept ? '&dept=' + dept : ''}">See all ${res.length} results</a>`
       : `<a class="all" href="#/shop?q=${encodeURIComponent(v)}">No quick matches. Search “${esc(v)}”</a>`;
     box.classList.add('open');
   });
