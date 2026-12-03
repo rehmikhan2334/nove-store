@@ -146,12 +146,12 @@ function filtersHTML(f, pre = 'd') {
     <details class="fgroup" open><summary>Department ${icon('down', 16)}</summary><div class="fopts">
       <label class="fopt"><input type="radio" name="${pre}-dept" data-filter="dept" value="" ${!f.dept ? 'checked' : ''}><span>All departments</span></label>
       ${departments.map((d) => box('dept', d.id, d.name, n('dept', (p) => p.dept === d.id), 'radio')).join('')}</div></details>
-    <details class="fgroup" open><summary>Category ${icon('down', 16)}</summary><div class="fopts">${cats.map((c) => box('cat', c.id, c.name, n('cat', (p) => p.category === c.id))).join('')}</div></details>
+    <details class="fgroup" open><summary>Category ${icon('down', 16)}</summary><div class="fopts${cats.length > 7 && !f.cat.some((id) => cats.findIndex((c) => c.id === id) >= 7) ? ' clamp' : ''}">${cats.map((c) => box('cat', c.id, c.name, n('cat', (p) => p.category === c.id))).join('')}${cats.length > 7 ? `<button type="button" class="fmore" data-action="more-cats"><span class="m1">+ Show all ${cats.length}</span><span class="m2">− Show less</span></button>` : ''}</div></details>
     <details class="fgroup" open><summary>Price ${icon('down', 16)}</summary><div class="fopts">${budgets.map((b) => box('budget', b.id, b.name, n('budget', (p) => p.price >= b.min && p.price <= b.max))).join('')}</div></details>
-    <details class="fgroup"><summary>Brand ${icon('down', 16)}</summary><div class="fopts">${brands.map((b) => box('brand', b, b, n('brand', (p) => p.brand === b))).join('')}</div></details>
-    <details class="fgroup" open><summary>Customer rating ${icon('down', 16)}</summary><div class="fopts">
+    <details class="fgroup"${f.brand.length ? ' open' : ''}><summary>Brand ${icon('down', 16)}</summary><div class="fopts">${brands.map((b) => box('brand', b, b, n('brand', (p) => p.brand === b))).join('')}</div></details>
+    <details class="fgroup"${f.rating ? ' open' : ''}><summary>Customer rating ${icon('down', 16)}</summary><div class="fopts">
       ${[['', 'Any rating'], ['4.7', '4.7 & up'], ['4.5', '4.5 & up']].map(([v, l]) => `<label class="fopt"><input type="radio" name="${pre}-rating" data-filter="rating" value="${v}" ${f.rating === v ? 'checked' : ''}><span>${v ? stars(+v, 12) + ' ' : ''}${l}</span></label>`).join('')}</div></details>
-    <details class="fgroup"><summary>Offers ${icon('down', 16)}</summary><div class="fopts">
+    <details class="fgroup"${f.badge ? ' open' : ''}><summary>Offers ${icon('down', 16)}</summary><div class="fopts">
       <label class="fopt"><input type="radio" name="${pre}-badge" data-filter="badge" value="" ${!f.badge ? 'checked' : ''}><span>All products</span></label>
       ${badgesList.map((b) => box('badge', b, b, n('badge', (p) => p.badge === b), 'radio')).join('')}</div></details>
     <button class="btn btn-ghost btn-sm fclear btn-block" data-action="clear-filters">Clear all filters</button>`;

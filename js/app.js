@@ -26,7 +26,7 @@ function render() {
   const samePage = path === lastPath; lastPath = path;
   if (!samePage) window.scrollTo(0, 0);
   else if (q.has('page')) { const t = $('.results-bar'); if (t) window.scrollTo({ top: t.getBoundingClientRect().top + scrollY - 150, behavior: 'smooth' }); }
-  markNav(path, q); observeReveal(); updateWishCount(); closeDrawers();
+  markNav(path, q); observeReveal(); updateWishCount(); closeDrawers(); fitSidebar();
   if (reopenFilters && $('#filter-drawer')) { reopenFilters = false; openDrawer('filter-drawer'); }
   const si = $('#q'); if (si && path === '/shop') si.value = q.get('q') || '';
 }
@@ -93,7 +93,7 @@ function buildFooter() {
         <div class="socials"><a href="${s.instagram}" aria-label="Instagram">${icon('insta', 18)}</a><a href="${s.facebook}" aria-label="Facebook">${icon('fb', 18)}</a><a href="${s.tiktok}" aria-label="TikTok">${icon('tiktok', 18)}</a><a href="${s.youtube}" aria-label="YouTube">${icon('yt', 18)}</a></div></div>
       <div><h4>Shop</h4><ul>${departments.map((d) => `<li><a href="#/shop?dept=${d.id}">${esc(d.name)}</a></li>`).join('')}<li><a href="#/shop?sort=discount">Deals</a></li></ul></div>
       <div><h4>Help</h4><ul><li><a href="#/contact">Contact us</a></li><li><a href="https://wa.me/${CONFIG.whatsapp}" target="_blank" rel="noopener">WhatsApp support</a></li><li><a href="#/wishlist">Wishlist</a></li><li><a href="#/categories">All categories</a></li></ul></div>
-      <div><h4>Company</h4><ul><li><a href="#/about">About us</a></li><li><a href="#/blog">Guides</a></li><li><a href="#/disclosure">Partner disclosure</a></li><li><a href="#/privacy">Privacy policy</a></li></ul></div>
+      <div><h4>Company</h4><ul><li><a href="#/about">About us</a></li><li><a href="#/blog">Guides</a></li><li><a href="#/disclosure">Partner disclosure</a></li><li><a href="#/privacy">Privacy policy</a></li><li><a href="admin.html">Admin login</a></li></ul></div>
     </div>
     <div class="disclose">${icon('info', 18)}<span>${esc(CONFIG.disclosure)}</span></div>
     <div class="ftr-bottom"><span>© ${new Date().getFullYear()} ${CONFIG.storeName}. All rights reserved.</span><span class="pay"><span>Cash on Delivery</span><span>Bank Transfer</span><span>JazzCash</span><span>Easypaisa</span></span></div>
@@ -102,6 +102,17 @@ function buildFooter() {
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <button class="totop" id="totop" data-action="top" aria-label="Back to top">${icon('chev', 20)}</button>`;
 }
+
+/* ---------- Smart sticky filter sidebar ----------
+   Sidebar page ke saath scroll hota hai aur phir chipak jata hai —
+   lamba ho to neeche tak pohanch kar rukta hai (koi scrollbar nahi). */
+function fitSidebar() {
+  const f = $('.filters'); if (!f || getComputedStyle(f).display === 'none') return;
+  const hdr = $('.hdr'), top = (hdr ? hdr.offsetHeight : 0) + 20;
+  f.style.top = Math.min(top, innerHeight - f.offsetHeight - 24) + 'px';
+}
+window.addEventListener('resize', fitSidebar);
+document.addEventListener('toggle', (e) => { if (e.target.closest && e.target.closest('.filters')) fitSidebar(); }, true);
 
 /* ---------- Drawers ---------- */
 function closeDrawers() { $$('.drawer, .drawer-bg').forEach((d) => d.classList.remove('open')); document.body.style.overflow = ''; }
@@ -135,6 +146,7 @@ const Actions = {
     const l = $('#dept-tab-link'); l.href = '#/shop?dept=' + d.id; l.innerHTML = `View all ${esc(d.name)} ${icon('chev', 16)}`;
     observeReveal();
   },
+  'more-cats'(el) { el.parentNode.classList.toggle('clamp'); el.parentNode.classList.toggle('open-all'); fitSidebar(); },
   'open-menu'() { openDrawer('menu', $('#menu-bg')); },
   'open-filters'() { openDrawer('filter-drawer'); },
   'close-drawers': closeDrawers,

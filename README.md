@@ -21,23 +21,33 @@ Koi plugin, WordPress, Node.js ya third-party platform nahi. `index.html` browse
 - **Categories, Guides (blog), Wishlist, About, Contact, Partner Disclosure, Privacy, 404**
 - Mega menu (desktop), slide-in menu & filter drawer (mobile), floating WhatsApp button
 
-## Apne products kaise add karein
-Sirf **`js/data.js`** edit karein:
-1. `CONFIG` me `whatsapp` number, `phone`, `email`, `currency` likhein.
-2. `products` list me template copy karke naya product banayein.
-3. `image` me apni product photo ka URL dein (gallery ke liye `gallery: [...]`).
-4. `buyUrl` me brand ka partner/commission link dein → button **Buy Now** banega.
-   `buyUrl` khali ho to button **Order on WhatsApp** banega (product ka naam, price aur link ke saath message).
+## Admin Dashboard — khud listing karein
+**Link:** `https://rehmikhan2334.github.io/<repo-name>/admin.html` (footer me "Admin login" bhi hai)
 
-> Demo photos abhi **Unsplash** ki free photos hain (unsplash.com/license) — sirf demo ke liye.
-> Live karne se pehle har product ki apni photo laga dein. Agar koi photo load na ho to uski jagah ek saaf placeholder dikhta hai.
-> Banners / page photos `siteImages` (data.js) me hain.
+1. GitHub par ek **Fine-grained token** banayein (sirf 1 baar):
+   Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token →
+   *Only select repositories* → apni store repo → **Permissions → Contents: Read and write** → Generate.
+2. `admin.html` kholein, repo (`username/repo`), branch (`main`) aur token daal kar **Connect & Login**.
+3. **Add Product** → naam, price, department, category, photos (computer se upload), buy link → **Save product**.
+4. Upar **Publish** dabayein → `js/data.js` repo me update hoti hai → website 1–2 minute me update.
+
+Admin se yeh sab ho sakta hai: products add / edit / duplicate / delete / hide, photo upload (repo ke `images/products/` me),
+categories add / rename / delete, departments (naam, description, photo), store settings (WhatsApp, phone, email,
+currency, free delivery, social links, banner photos).
+
+> Token sirf aapke browser me save hota hai. Bina token ke "file download mode" bhi hai: changes karke `data.js`
+> download karein aur repo ke `js/` folder me replace kar dein.
+
+Demo photos **Unsplash** ki free photos hain (unsplash.com/license) — apni asli photos admin se upload kar dein.
 
 ## Structure
 ```
 index.html
 css/style.css   -> design (colours :root me)
-js/data.js      -> CONFIG, departments, categories, products, blog   <-- yahan edit karein
+js/data.js      -> STORE data (admin.html isay update karta hai)
+js/admin.js     -> admin dashboard
+css/admin.css   -> admin design
+images/products -> admin se upload hui photos
 js/icons.js     -> UI icons
 js/ui.js        -> product card, price, buy/WhatsApp links, wishlist, search
 js/pages.js     -> sab pages

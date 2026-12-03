@@ -1,4 +1,8 @@
 /* Helpers: storage, images, prices, buy links, product cards */
+/* Store data comes from js/data.js (managed by admin.html) */
+const { CONFIG, departments, categories, badgesList, posts, siteImages } = STORE;
+const budgets = STORE.budgets.map((b) => ({ ...b, max: b.max == null ? Infinity : b.max }));
+const products = STORE.products.filter((p) => !p.hidden);
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
